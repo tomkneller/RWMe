@@ -31,7 +31,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
+          title: 'RWMe',
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
         }}
       />
@@ -46,12 +46,15 @@ export default function TabLayout() {
         name="profile"
         options={{
           title: 'Profile',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="user.fill" color={color} />,
+          tabBarBadge: 2, //replace with number of pending requests
         }}
       />
       <Tabs.Screen
         name="createaccount"
         options={{
+          headerShown: false,
+          tabBarStyle: { display: 'none' },
           href: null,
           title: 'Create Acc',
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
@@ -68,6 +71,8 @@ export default function TabLayout() {
       <Tabs.Screen
         name="loginScreen"
         options={{
+          headerShown: false,
+          tabBarStyle: { display: 'none' },
           title: 'Login',
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
           href: null,
@@ -76,6 +81,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="createaroute"
         options={{
+          headerShown: false,
           href: null,
           title: 'Create RT',
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
@@ -85,7 +91,7 @@ export default function TabLayout() {
         name="mapview"
         options={{
           title: 'Map View',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="explore.fill" color={color} />,
         }}
       />
     </Tabs>

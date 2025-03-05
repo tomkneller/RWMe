@@ -2,9 +2,12 @@ import { RWMListItem } from '@/components/RWMListItem';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Route } from '../app/models';
 import { getRoutes } from '../app/db-service';
-import { RefreshControl, ScrollView, Text } from 'react-native';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useLocation } from '@/hooks/useLocation';
 import { filterByRouteDistance, filterByRouteLocation, calculateDistance, filterByRouteTerrain, filterByRoutePace } from '@/app/filterUtils';
+import { FAB } from '@rneui/themed';
+import { router } from 'expo-router';
+import { ThemedText } from './ThemedText';
 
 export const RWMList = (props: { dist: number; terrain: string; rtDist: number; maxPace: string; }) => {
 
@@ -15,10 +18,15 @@ export const RWMList = (props: { dist: number; terrain: string; rtDist: number; 
     const [routes, setRoutes] = useState<Route[]>([]);
     const [refreshing, setRefreshing] = useState(false);
     const [filteredLocations, setFilteredLocations] = useState<Route[]>(routes);
+    // const [filteredLocations, setFilteredLocations] = useState<Route[]>(sortedData);
+
     const [isilterByRouteLocationEnabled, setIsilterByRouteLocationEnabled] = useState(false);
     const [isFilterByRouteDistanceEnabled, setIsFilterByRouteDistanceEnabled] = useState(false);
     const [isFilterByTerrainTypeEnabled, setIsFilterByTerrainTypeEnabled] = useState(false);
     const [isFilterByPaceEnabled, setIsFilterByPaceEnabled] = useState(false);
+    const [visible, setVisible] = useState(true);
+
+
 
 
     if (!locationLoading) {
@@ -44,18 +52,18 @@ export const RWMList = (props: { dist: number; terrain: string; rtDist: number; 
     }, []);
 
     const applyFilters = () => {
-        console.log(terrain);
-
         setIsFilterByRouteDistanceEnabled(rtDist !== null && !isNaN(Number(rtDist)) && Number(rtDist) >= 0);
         setIsilterByRouteLocationEnabled(dist !== null && !isNaN(Number(dist)) && Number(dist) >= 0);
         setIsFilterByTerrainTypeEnabled(terrain != "any");
         setIsFilterByPaceEnabled(maxPace != null && maxPace != '00:00' && maxPace != '');
 
+        let filtered = [...routes].sort((a, b) => {
+            return a.distFromUser > b.distFromUser ? 1 : -1;
+        })
 
-        let filtered = routes;
-
+        //Todo: 10000 should be changed to a nice user friendly default value
         if (!locationLoading && location) {
-            filtered = isilterByRouteLocationEnabled ? filterByRouteLocation(filtered, location.coords, dist) : filtered;
+            filtered = isilterByRouteLocationEnabled ? filterByRouteLocation(filtered, location.coords, dist) : filterByRouteLocation(filtered, location.coords, 250);
         }
         filtered = isFilterByRouteDistanceEnabled ? filterByRouteDistance(filtered, rtDist) : filtered;
 
@@ -79,14 +87,42 @@ export const RWMList = (props: { dist: number; terrain: string; rtDist: number; 
         loadDataCallback();
     }, [loadDataCallback]);
 
+
+    function goToCreateRoute() {
+        router.push("/(tabs)/createaroute"); // Navigate to login instead
+    }
+
+
+    function goToSearch(event: GestureResponderEvent): void {
+        throw new Error('Function not implemented.');
+    }
+
     return (
-        <ScrollView
-            refreshControl={ // Add RefreshControl as a prop
-                <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-            }>
-            {!locationLoading && filteredLocations.map((route) => (
-                <RWMListItem key={route.idroutes} routeData={route} />
-            ))}
-        </ScrollView >
+        <View style={{ flex: 1 }} >
+            <ScrollView contentContainerStyle={{ flexGrow: 1 }}
+                refreshControl={ // Add RefreshControl as a prop
+                    <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+                }>
+                {filteredLocations && !locationLoading && filteredLocations.length > 0 ? filteredLocations.map((route) => (
+                    <RWMListItem key={route.idroutes} routeData={route} />
+                )) :
+                    <ThemedText>There are no meetups that match your search. You can always
+                        <ThemedText type='link' onPress={goToSearch}
+                        > change your search</ThemedText> or why not
+                        <ThemedText type='link' onPress={goToCreateRoute}
+                        > host your own?</ThemedText>
+                    </ThemedText>
+
+                }
+
+            </ScrollView >
+            <FAB
+                visible={visible}
+                icon={{ name: 'add', color: 'white' }}
+                color="green"
+                placement='right'
+                onPress={() => { router.push("/createaroute") }}
+            />
+        </View>
     );
 }

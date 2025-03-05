@@ -1,8 +1,7 @@
-import { StyleSheet, Button, TextInput, View, Alert } from 'react-native';
+import { StyleSheet, Button, TextInput, View, Alert, Text, Image, TouchableOpacity } from 'react-native';
 import React, { useContext, useEffect, useState } from 'react'
 import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
-import { IconSymbol } from '@/components/ui/IconSymbol';
 import RNDateTimePicker from '@react-native-community/datetimepicker';
 
 import * as DocumentPicker from 'expo-document-picker';
@@ -13,11 +12,12 @@ import { router } from 'expo-router';
 import AuthContext from '../AuthContext';
 import { PacePicker } from '../../components/PacePicker';
 
+import { Seperator } from '@/components/ui/Seperator'
+
 interface PaceState {
   mins: string | undefined;
   secs: string | undefined;
 }
-
 
 export default function CreateARoute() {
   const [mode, setMode] = useState('date');
@@ -75,8 +75,7 @@ export default function CreateARoute() {
     // setSelectedPaces(newValues);
     setRoutePaceMins(newValues.mins);
     setRoutePaceSeconds(newValues.secs);
-
-  }
+  };
 
   const handleDetailsChange = (newAdditionalDetails: string) => {
     setAdditionalDetails(newAdditionalDetails); // Update the state with the new text
@@ -98,7 +97,6 @@ export default function CreateARoute() {
   const showPacePicker = () => {
     setShowPacePickerModal(true)
   }
-
 
   const handleSubmit = async () => {
     const errors: string[] = [];
@@ -176,56 +174,45 @@ export default function CreateARoute() {
     readGPXRouteDistance();
   }
 
-
-
-
-
   return (
     <ParallaxScrollView
       headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
       headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
+        <Image source={require('@/assets/images/placeholdermap.png')} style={{ height: 310, width: '100%' }}></Image>
+        // <IconSymbol
+        //   size={310}
+        //   color="#808080"
+        //   name="chevron.left.forwardslash.chevron.right"
+        //   style={styles.headerImage}
+        // />
+      }
+    >
       <ThemedText type='title'>Create a new Route</ThemedText>
 
       {/* TODO: Route Name (mandatory) */}
       <ThemedText type='subtitle'>Event Name</ThemedText>
       <TextInput style={{ backgroundColor: 'white' }} placeholder='Route Name' onChangeText={handleRouteNameChange} value={routeNameText}></TextInput>
 
-      {/* TODO: select gpx file (optional?) 
-      should display as a box with select a file option
-      */}
-      <ThemedText type='subtitle'>Choose a gpx file for the route</ThemedText>
-      <Button onPress={getDocumentAsString}
-        title='pick a file'
-      />
-      <ThemedText type='default'>Distance: {routeDistance}</ThemedText>
-      <ThemedText type='default'>Start Loc: {routeStartLat} {routeStartLong}</ThemedText>
-
-      {/* Picker for estimated average pace */}
-      <ThemedText type='subtitle'>Select your estimated average pace</ThemedText>
-      <View>
-        <PacePicker onPaceChange={handlePaceChange} />
-      </View>
-      <View
-        style={{
-          flexDirection: 'row'
-        }}>
-        <ThemedText>{routePaceMins} : {routePaceSeconds}</ThemedText>
-        <ThemedText type='default'> min/km</ThemedText></View>
-
-
-
+      <Seperator />
       {/* TODO: Start time (mandatory) - use time picker */}
       <ThemedText type='subtitle'>Time & Date</ThemedText>
-      <Button onPress={showDatepicker} title="Show date picker!" />
-      <Button onPress={showTimepicker} title="Show time picker!" />
-      <ThemedText>selected: {date.toISOString().slice(0, 19).replace('T', ' ')}</ThemedText>
+
+      <View style={{ flexDirection: 'row', justifyContent: 'space-evenly' }}>
+        <TouchableOpacity onPress={showDatepicker} style={styles.button}>
+          <Image source={require('@/assets/images/Icons/calendar_icon.png')} style={styles.image} />
+          <Text>Date</Text>
+          <Text style={{ textAlign: 'center' }}>{date.toISOString().slice(0, 10).replace('T', ' ')}</Text>
+        </TouchableOpacity>
+
+
+        <TouchableOpacity onPress={showTimepicker} style={styles.button}>
+          <Image source={require('@/assets/images/Icons/clock_icon.png')} style={styles.image} />
+          <Text>Time</Text>
+          <Text style={{ textAlign: 'center' }}>{date.toISOString().slice(10, 16).replace('T', ' ')}</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* <ThemedText>selected: {date.toISOString().slice(0, 19).replace('T', ' ')}</ThemedText> */}
       {show && (
         <RNDateTimePicker
           testID="dateTimePicker"
@@ -236,6 +223,34 @@ export default function CreateARoute() {
           minimumDate={new Date()}
         />
       )}
+
+      <Seperator />
+
+      {/* TODO: select gpx file (optional?) 
+      should display as a box with select a file option
+      */}
+      <ThemedText type='subtitle'>Choose a GPX file for the route</ThemedText>
+      <Button onPress={getDocumentAsString}
+        title='pick a file'
+      />
+      <ThemedText type='default'>Distance: {routeDistance}</ThemedText>
+      <ThemedText type='default'>Start Loc: {routeStartLat} {routeStartLong}</ThemedText>
+
+      <Seperator />
+
+      {/* Picker for estimated average pace */}
+      <ThemedText type='subtitle'>Estimated Average Pace:</ThemedText>
+      <View>
+        <PacePicker onPaceChange={handlePaceChange} />
+      </View>
+      <View
+        style={{
+          flexDirection: 'row'
+        }}>
+        <ThemedText>{routePaceMins} : {routePaceSeconds}</ThemedText>
+        <ThemedText type='default'> min/km</ThemedText></View>
+
+      <Seperator />
 
       {/* TODO: Terrain Type (app could smart select this based on gpx) */}
       <ThemedText type='subtitle'>Terrain Type</ThemedText>
@@ -250,10 +265,12 @@ export default function CreateARoute() {
         <Picker.Item label="Trail" value="trail" />
         <Picker.Item label="Road" value="road" />
         <Picker.Item label="Mixed" value="mixed" />
-
       </Picker>
+
+      <Seperator />
+
       <TextInput style={{
-        backgroundColor: 'white'
+        backgroundColor: 'white',
       }}
         multiline
         placeholder='any additional details?'
@@ -277,5 +294,17 @@ const styles = StyleSheet.create({
   titleContainer: {
     flexDirection: 'row',
     gap: 8,
+  },
+  button: {
+    width: 120,
+    backgroundColor: 'lightblue',
+    padding: 10, // Adjust padding as needed
+    alignItems: 'center', // Center the image horizontally
+    justifyContent: 'center', // Center the image vertically
+  },
+  image: {
+    width: 25, // Adjust image width as needed
+    height: 25, // Adjust image height as needed
+    resizeMode: 'contain', // Or 'cover', 'stretch', etc.
   },
 });

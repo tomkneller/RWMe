@@ -13,6 +13,9 @@ const MAPPING = {
   'paperplane.fill': 'send',
   'chevron.left.forwardslash.chevron.right': 'code',
   'chevron.right': 'chevron-right',
+  'explore.fill': 'explore',
+  'user.fill': 'face',
+
 } as Partial<
   Record<
     import('expo-symbols').SymbolViewProps['name'],

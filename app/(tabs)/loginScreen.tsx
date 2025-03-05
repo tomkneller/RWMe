@@ -1,7 +1,8 @@
 import { useContext, useState } from "react";
-import { Button, TextInput, View, StyleSheet, ActivityIndicator, Alert } from "react-native";
+import { Button, TextInput, View, StyleSheet, ActivityIndicator, Alert, Image, ImageBackground } from "react-native";
 import AuthContext from '../AuthContext';
 import { router } from 'expo-router';
+import { ThemedText } from "../../components/ThemedText";
 
 
 const LoginScreen = () => {  // You might receive the navigation prop
@@ -25,26 +26,39 @@ const LoginScreen = () => {  // You might receive the navigation prop
         }
     };
 
+    function goToAccountCreate(event: GestureResponderEvent): void {
+        router.push("/(tabs)/createaccount"); // Navigate to account creation instead
+    }
+
+
     return (
         <View style={styles.container}>
-            <TextInput
-                style={styles.input}
-                placeholder="Username"
-                onChangeText={setUsername}
-                value={name}
-                autoCapitalize="none"
-            />
-            <TextInput
-                style={styles.input}
-                placeholder="Password"
-                onChangeText={setPassword}
-                value={password}
-                secureTextEntry
-            />
-            <Button title="Login" onPress={handleLogin} disabled={isLoading} />
+            <ImageBackground
+                source={require('@/assets/images/runner.png')}
+                resizeMode="cover"
+                style={{ flex: 1, justifyContent: "center" }}
+            >
+                <View style={{ padding: 30 }}>
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Username"
+                        onChangeText={setUsername}
+                        value={name}
+                        autoCapitalize="none"
+                    />
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Password"
+                        onChangeText={setPassword}
+                        value={password}
+                        secureTextEntry
+                    />
+                    <Button title="Login" onPress={handleLogin} disabled={isLoading} />
 
-            {isLoading && <ActivityIndicator size="small" color="#0000ff" />}
-
+                    <ThemedText type='link' onPress={goToAccountCreate}>Dont have an account yet? create one</ThemedText>
+                </View>
+                {isLoading && <ActivityIndicator size="small" color="#0000ff" />}
+            </ImageBackground>
         </View>
     );
 };
@@ -53,7 +67,6 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         justifyContent: 'center',
-        padding: 20,
     },
     input: {
         height: 40,

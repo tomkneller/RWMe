@@ -1,6 +1,6 @@
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
-import { Button, GestureResponderEvent, Image, View } from 'react-native';
+import { StyleSheet, Text, Button, GestureResponderEvent, Image, View, TouchableOpacity } from 'react-native';
 import { Route } from '../app/models';
 import { createRequest, getUser } from '../app/db-service';
 import { useContext, useState } from 'react';
@@ -25,6 +25,10 @@ export const RWMListItem: React.FC<{
     function requestJoin(route_id: number, sender_id: number): void {
         console.log('request join', route_id);
         createRequest(route_id, sender_id);
+    }
+
+    function handleSendMessage(event: GestureResponderEvent): void {
+        throw new Error('Function not implemented.');
     }
 
     return (
@@ -54,8 +58,46 @@ export const RWMListItem: React.FC<{
                 </View>
             </View>
             <Image style={{ height: 150, width: '100%', flex: 1, justifyContent: 'center' }} source={{ uri: `https://maps.googleapis.com/maps/api/staticmap?size=400x400&center=${lat},${longi}&zoom=12&key=` }} />
-            <Button title='Join' onPress={() => requestJoin(idroutes, user.idusers)} />
-            <Button title='Message' />
+
+            <View style={{ flexDirection: 'row' }}>
+                <TouchableOpacity onPress={() => requestJoin(idroutes, user.idusers)} style={styles.button}>
+                    <Image source={require('@/assets/images/Icons/group_users_icon.png')} style={styles.image} />
+                    <Text>Join</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity onPress={handleSendMessage} style={styles.button}>
+                    <Image source={require('@/assets/images/Icons/message_icon.png')} style={styles.image} />
+                    <Text>Message</Text>
+                </TouchableOpacity>
+            </View>
+
         </ThemedView>
     );
 };
+
+
+const styles = StyleSheet.create({
+    headerImage: {
+        color: '#808080',
+        bottom: -90,
+        left: -35,
+        position: 'absolute',
+    },
+    titleContainer: {
+        flexDirection: 'row',
+        gap: 8,
+    },
+    button: {
+        width: 85,
+        height: 85,
+        backgroundColor: 'lightblue',
+        padding: 10, // Adjust padding as needed
+        alignItems: 'center', // Center the image horizontally
+        justifyContent: 'center', // Center the image vertically
+    },
+    image: {
+        width: 25, // Adjust image width as needed
+        height: 25, // Adjust image height as needed
+        resizeMode: 'contain', // Or 'cover', 'stretch', etc.
+    },
+});

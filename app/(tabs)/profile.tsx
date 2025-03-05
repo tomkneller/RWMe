@@ -1,11 +1,7 @@
-import { StyleSheet, Image, Platform, Text, Button, FlatList, View, Alert } from 'react-native';
+import { StyleSheet, Text, Button, Image, FlatList, View, Alert, TouchableOpacity } from 'react-native';
 
-import { Collapsible } from '@/components/Collapsible';
-import { ExternalLink } from '@/components/ExternalLink';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
-import { IconSymbol } from '@/components/ui/IconSymbol';
 import { Avatar } from '@rneui/themed';
 import { AirbnbRating } from '@rneui/themed';
 import AuthContext from '../AuthContext';
@@ -29,7 +25,7 @@ export default function Profile() {
 
     try {
       await logout(); // Call the logout function from the context
-      router.push("/(tabs)/loginScreen"); // Navigate after successful login
+      router.replace("/(tabs)/loginScreen"); // Navigate after successful login
     } catch (error: any) {
       console.error("LogoutError:", error);
       Alert.alert('Error', error.message);
@@ -78,10 +74,18 @@ export default function Profile() {
     </View>
   );
 
+  function handleSendMessage(event: GestureResponderEvent): void {
+    throw new Error('Function not implemented.');
+  }
+
+  function handleViewMeetups(event: GestureResponderEvent): void {
+    throw new Error('Function not implemented.');
+  }
+
   return (
     <ThemedView>
       <Avatar
-        size={150}
+        size={'large'}
         rounded
         source={require('@/assets/images/avatar.png')}
         title="BP"
@@ -95,15 +99,32 @@ export default function Profile() {
         size={12}
       />
       <ThemedText>Rating: {accountRating}/5</ThemedText>
-      <Button title='Send a message'></Button>
-      <Button title='View Meetups'></Button>
-      <Button title="Log Out" onPress={handleLogout} />
-      <ThemedText type="subtitle">Reviews</ThemedText>
-      <FlatList
-        data={DATA}
-        renderItem={({ item }) => <Item title={item.title} content={item.content} rating={item.rating} />}
-        keyExtractor={item => item.id}
-      />
+      <View style={{ flexDirection: 'row' }}>
+        <TouchableOpacity onPress={handleSendMessage} style={styles.button}>
+          <Image source={require('@/assets/images/Icons/message_icon.png')} style={styles.image} />
+          <Text>Send Message</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity onPress={handleViewMeetups} style={styles.button}>
+          <Image source={require('@/assets/images/Icons/group_users_icon.png')} style={styles.image} />
+          <Text>View Meetups</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity onPress={handleLogout} style={styles.button}>
+          <Image source={require('@/assets/images/Icons/log_out_icon.png')} style={styles.image} />
+          <Text>Log Out</Text>
+        </TouchableOpacity>
+
+      </View>
+      <ThemedView>
+        <ThemedText type="subtitle">Reviews</ThemedText>
+        <FlatList
+          scrollEnabled={true}
+          data={DATA}
+          renderItem={({ item }) => <Item title={item.title} content={item.content} rating={item.rating} />}
+          keyExtractor={item => item.id}
+        />
+      </ThemedView>
     </ThemedView>
   );
 }
@@ -118,5 +139,17 @@ const styles = StyleSheet.create({
   titleContainer: {
     flexDirection: 'row',
     gap: 8,
+  },
+  button: {
+    width: 120,
+    backgroundColor: 'lightblue',
+    padding: 10, // Adjust padding as needed
+    alignItems: 'center', // Center the image horizontally
+    justifyContent: 'center', // Center the image vertically
+  },
+  image: {
+    width: 25, // Adjust image width as needed
+    height: 25, // Adjust image height as needed
+    resizeMode: 'contain', // Or 'cover', 'stretch', etc.
   },
 });

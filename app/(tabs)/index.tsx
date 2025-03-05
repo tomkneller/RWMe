@@ -1,4 +1,4 @@
-import { Button, GestureResponderEvent, Modal, StyleSheet, TextInput, View } from 'react-native';
+import { Button, GestureResponderEvent, Modal, StyleSheet, TextInput, TouchableOpacity, View, Image, Text } from 'react-native';
 import { RWMList } from '@/components/RWMList';
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { ThemedText } from '@/components/ThemedText';
@@ -7,6 +7,8 @@ import { useState } from 'react';
 import { Picker } from '@react-native-picker/picker';
 import { PacePicker } from '../../components/PacePicker';
 import { Input } from '@rneui/base';
+import { FAB } from '@rneui/themed';
+import React from 'react';
 
 export default function HomeScreen() {
   const [withinDistance, setWithinDistance] = useState('');
@@ -19,6 +21,7 @@ export default function HomeScreen() {
 
   const [modalOpen, setModalOpen] = useState(false);
 
+  const [visible, setVisible] = React.useState(true);
 
   const handlePaceChange = (newValues: { mins: string | undefined, secs: string | undefined }) => {
     // setSelectedPaces(newValues);
@@ -33,10 +36,11 @@ export default function HomeScreen() {
   }
 
   return (
-    <SafeAreaView
-      style={{ paddingBottom: 45 }}
-    >
-      <Button title='Filters' onPress={openFiltersModal}></Button>
+    <View style={{ flex: 1 }}>
+      <TouchableOpacity onPress={openFiltersModal} style={styles.button}>
+        <Image source={require('@/assets/images/Icons/filter_funnel_icon.png')} style={styles.image} />
+        <Text>Filters</Text>
+      </TouchableOpacity>
       <Modal
         visible={modalOpen}
         animationType="slide"
@@ -51,7 +55,6 @@ export default function HomeScreen() {
               <ThemedText type='subtitle'>Max Pace: </ThemedText>
               <PacePicker onPaceChange={handlePaceChange} />
             </View>
-
             <View >
               <ThemedText type='subtitle'>Terrain: </ThemedText>
               <Picker
@@ -68,7 +71,6 @@ export default function HomeScreen() {
                 <Picker.Item label="Mixed" value="mixed" />
               </Picker>
             </View>
-
             <View >
               <ThemedText type='subtitle'>Maximum Distance: </ThemedText>
               <TextInput style={{
@@ -80,7 +82,6 @@ export default function HomeScreen() {
                 onChangeText={setRouteDistance}>
               </TextInput>
             </View>
-
             <View >
               <ThemedText type='subtitle'>Within: </ThemedText>
               <TextInput style={{
@@ -97,8 +98,10 @@ export default function HomeScreen() {
         </ThemedView>
         <Button title='Show Results' onPress={() => setModalOpen(false)}></Button>
       </Modal>
+
       <RWMList dist={parseInt(withinDistance)} terrain={terrainType} rtDist={parseInt(routeDistance)} maxPace={routePaceMins + ':' + routePaceSeconds} />
-    </SafeAreaView >
+
+    </View >
   );
 }
 
@@ -108,15 +111,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
   reactLogo: {
     height: 178,
     width: 290,
     bottom: 0,
     left: 0,
     position: 'absolute',
+  },
+  button: {
+    width: 120,
+    backgroundColor: 'lightblue',
+    padding: 10, // Adjust padding as needed
+    alignItems: 'center', // Center the image horizontally
+    justifyContent: 'center', // Center the image vertically
+  },
+  image: {
+    width: 25, // Adjust image width as needed
+    height: 25, // Adjust image height as needed
+    resizeMode: 'contain', // Or 'cover', 'stretch', etc.
   },
 });

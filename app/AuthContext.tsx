@@ -11,10 +11,11 @@ interface AuthContextType {
     logout: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextType>({
+export const AuthContext = createContext<AuthContextType>({
     user: null,
     login: async () => { },
     logout: async () => { },
+
 });
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
@@ -62,7 +63,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             await SecureStore.setItemAsync('user', JSON.stringify(user)); // Store user data
             await SecureStore.setItemAsync('accessToken', accessToken); // Store access token
             // ... (store refresh token if needed - using SecureStore)
-
             setUser(user);
         }
         catch (error) {
@@ -77,6 +77,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             await SecureStore.deleteItemAsync('user');
             await SecureStore.deleteItemAsync('accessToken');
             // ... (delete refresh token when stored)
+
             setUser({ name: '', password: '' });
         } catch (error) {
             console.error("Logout Error:", error);
