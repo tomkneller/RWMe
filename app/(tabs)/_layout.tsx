@@ -46,7 +46,7 @@ export default function TabLayout() {
         name="profile"
         options={{
           title: 'Profile',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="user.fill" color={color} />,
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="person.crop.circle" color={color} />,
           tabBarBadge: 2, //replace with number of pending requests
         }}
       />
@@ -91,7 +91,7 @@ export default function TabLayout() {
         name="mapview"
         options={{
           title: 'Map View',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="explore.fill" color={color} />,
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="safari" color={color} />,
         }}
       />
     </Tabs>

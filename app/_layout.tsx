@@ -7,29 +7,48 @@ import { useContext, useEffect } from 'react';
 import 'react-native-reanimated';
 import { AuthProvider, AuthContext } from './AuthContext';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { BackHandler } from 'react-native';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
+
+
+function NavigationHandler({ loaded }) {
+  const { user, isLoading, isAuthenticated } = useContext(AuthContext);
+
+  useEffect(() => {
+    if (loaded && !isLoading) { // Ensure isLoading is false.
+      SplashScreen.hideAsync();
+      if (!isAuthenticated) {
+        router.replace('/loginScreen');
+      }
+    }
+
+    const backAction = () => {
+      if (!isAuthenticated && !isLoading) { // Only handle back button when not logged in and not loading
+        return true; // Prevent default back button behavior
+      }
+      return false; // Allow default back button behavior
+    };
+
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      backAction
+    );
+
+    return () => backHandler.remove();
+
+  }, [loaded, user, isLoading]);
+
+  return null; // This component doesn't render anything
+}
+
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   const [loaded] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
   });
-
-
-  const { user } = useContext(AuthContext);
-
-
-  useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
-      if (!user) {
-        router.replace("/loginScreen")
-      }
-
-    }
-  }, [loaded]);
 
   if (!loaded) {
     return null;
@@ -39,12 +58,10 @@ export default function RootLayout() {
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <AuthProvider>
         <Stack>
-
-
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="+not-found" />
-
         </Stack>
+        <NavigationHandler loaded={loaded} />
         <StatusBar style="auto" />
       </AuthProvider>
     </ThemeProvider>

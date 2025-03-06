@@ -13,8 +13,8 @@ const MAPPING = {
   'paperplane.fill': 'send',
   'chevron.left.forwardslash.chevron.right': 'code',
   'chevron.right': 'chevron-right',
-  'explore.fill': 'explore',
-  'user.fill': 'face',
+  'safari': 'explore',
+  'person.crop.circle': 'face',
 
 } as Partial<
   Record<
