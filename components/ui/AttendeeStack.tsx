@@ -8,13 +8,13 @@ export const AttendeeStack = (attendeesData: { attendees: any[] }) => {
                 {attendeesData.attendees.map((attendee, index) => {
                     if (index < 6) {
                         return (
-                            <Image style={[styles.avatar, { left: 15 * index }]} source={attendee.profilePic} />
+                            <Image key={index} style={[styles.avatar, { left: 15 * index }]} source={attendee.profilePic} />
                         )
                     }
                     else if (index === 6) {
                         const remainingUsers = attendeesData.attendees.length - 6;
                         return (
-                            <View style={styles.avatarRemaining}>
+                            <View key={index} style={styles.avatarRemaining}>
                                 <Text style={styles.avatarRemainingText}>+{remainingUsers}</Text>
                             </View>
                         )

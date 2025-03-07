@@ -6,16 +6,16 @@ import { createRequest, getAttendees, getUser } from '../app/db-service';
 import { useContext, useEffect, useState } from 'react';
 import AuthContext from '../app/AuthContext';
 import { AttendeeStack } from './ui/AttendeeStack';
+import { getDateTimeReadable } from '../app/utils';
 
 export const RWMListItem: React.FC<{
     routeData: Route;
-}> = ({ routeData: { idroutes, routeName, lat, longi, distance, pace, host_id, distFromUser } }) => {
+}> = ({ routeData: { idroutes, routeName, lat, longi, routeDateTime, distance, pace, host_id, distFromUser } }) => {
 
     const { user } = useContext(AuthContext);
 
     const [userName, setUserName] = useState('');
     const [attendees, setAttendees] = useState([]);
-
 
     async function getHostName() {
         const hostName = await getUser(host_id);
@@ -46,49 +46,63 @@ export const RWMListItem: React.FC<{
     }, [])
 
 
-
-    return (
-        <ThemedView style={{ backgroundColor: '#ffffff', marginTop: 5, borderRadius: '5%', padding: '5%', boxShadow: 'rgba(0, 0, 0, 0.35) 0px 5px 15px' }}>
-            <ThemedText type='subtitle' style={{
-                color: '#36454F'
-            }}>{routeName}
-            </ThemedText>
-            <View style={{ flex: 1, flexDirection: 'row' }}>
-                <Image style={{ height: 25, width: 25, margin: 4 }} source={require("@/assets/images/avatar.png")} />
-                <ThemedText style={styles.containerContentHeader} type='defaultSemiBold'>Host: </ThemedText>
-                <ThemedText style={styles.containerContentText} id='routeHost'>{userName}</ThemedText>
-            </View>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-evenly' }}>
-                <View style={{ flexDirection: 'column' }}>
-                    <ThemedText style={styles.containerContentHeader} type='defaultSemiBold'>Distance away:</ThemedText>
-                    {/* <ThemedText id='distanceFromUser'>{item.distanceFromUser} miles</ThemedText> */}
-                    <ThemedText style={styles.containerContentText} id='distanceFromUser'>{distFromUser.toFixed(2)} Km</ThemedText>
+    if (!idroutes) {
+        return (
+            <ThemedText>Loading...</ThemedText>
+        )
+    }
+    else {
+        return (
+            <ThemedView style={{ backgroundColor: '#ffffff', marginTop: 5, borderRadius: '5%', padding: '5%', boxShadow: 'rgba(0, 0, 0, 0.35) 0px 5px 15px' }}>
+                <ThemedText type='subtitle' style={{
+                    color: '#36454F'
+                }}>{routeName}
+                </ThemedText>
+                <View style={{ flex: 1, flexDirection: 'row' }}>
+                    <Image style={{ height: 25, width: 25, margin: 4 }} source={require("@/assets/images/avatar.png")} />
+                    <View style={{ flexDirection: 'column' }}>
+                        <View style={{ flexDirection: 'row' }}>
+                            <ThemedText style={styles.containerContentHeader} type='defaultSemiBold'>Host: </ThemedText>
+                            <ThemedText style={styles.containerContentText} id='routeHost'>{userName}</ThemedText>
+                        </View>
+                        <View style={{ flexDirection: 'row' }}>
+                            <ThemedText style={styles.containerContentHeader} type='defaultSemiBold'>Start Time: </ThemedText>
+                            <ThemedText style={styles.containerContentText} id='routeDateTime'>{getDateTimeReadable(routeDateTime)}</ThemedText>
+                        </View>
+                    </View>
                 </View>
-                <View style={{ flexDirection: 'column' }}>
-                    <ThemedText style={styles.containerContentHeader} type='defaultSemiBold'>Route Distance:</ThemedText>
-                    <ThemedText style={styles.containerContentText} id='routeDistance'>{distance} miles</ThemedText>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-evenly' }}>
+                    <View style={{ flexDirection: 'column' }}>
+                        <ThemedText style={styles.containerContentHeader} type='defaultSemiBold'>Distance away:</ThemedText>
+                        {/* <ThemedText id='distanceFromUser'>{item.distanceFromUser} miles</ThemedText> */}
+                        <ThemedText style={styles.containerContentText} id='distanceFromUser'>{distFromUser.toFixed(2)} Km</ThemedText>
+                    </View>
+                    <View style={{ flexDirection: 'column' }}>
+                        <ThemedText style={styles.containerContentHeader} type='defaultSemiBold'>Route Distance:</ThemedText>
+                        <ThemedText style={styles.containerContentText} id='routeDistance'>{distance} miles</ThemedText>
+                    </View>
+                    <View style={{ flexDirection: 'column' }}>
+                        <ThemedText style={styles.containerContentHeader} type='defaultSemiBold'>Estimated Pace:</ThemedText>
+                        <ThemedText style={styles.containerContentText} id='routePace'>{pace} min/mi</ThemedText>
+                    </View>
                 </View>
-                <View style={{ flexDirection: 'column' }}>
-                    <ThemedText style={styles.containerContentHeader} type='defaultSemiBold'>Estimated Pace:</ThemedText>
-                    <ThemedText style={styles.containerContentText} id='routePace'>{pace} min/mi</ThemedText>
+                <Image style={{ height: 150, width: '100%', flex: 1, justifyContent: 'center' }} source={{ uri: `https://maps.googleapis.com/maps/api/staticmap?size=400x400&center=${lat},${longi}&zoom=12&key=` }} />
+                <AttendeeStack key={idroutes} attendees={attendees}></AttendeeStack>
+                <View style={{ flexDirection: 'row' }}>
+                    <TouchableOpacity onPress={() => requestJoin(idroutes, user.idusers)} style={styles.button}>
+                        <Image source={require('@/assets/images/Icons/group_users_icon.png')} style={styles.image} />
+                        <Text style={styles.buttonText}>Join</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity onPress={handleSendMessage} style={styles.button}>
+                        <Image source={require('@/assets/images/Icons/message_icon.png')} style={styles.image} />
+                        <Text style={styles.buttonText}>Message</Text>
+                    </TouchableOpacity>
                 </View>
-            </View>
-            <Image style={{ height: 150, width: '100%', flex: 1, justifyContent: 'center' }} source={{ uri: `https://maps.googleapis.com/maps/api/staticmap?size=400x400&center=${lat},${longi}&zoom=12&key=` }} />
-            <AttendeeStack attendees={attendees}></AttendeeStack>
-            <View style={{ flexDirection: 'row' }}>
-                <TouchableOpacity onPress={() => requestJoin(idroutes, user.idusers)} style={styles.button}>
-                    <Image source={require('@/assets/images/Icons/group_users_icon.png')} style={styles.image} />
-                    <Text style={styles.buttonText}>Join</Text>
-                </TouchableOpacity>
 
-                <TouchableOpacity onPress={handleSendMessage} style={styles.button}>
-                    <Image source={require('@/assets/images/Icons/message_icon.png')} style={styles.image} />
-                    <Text style={styles.buttonText}>Message</Text>
-                </TouchableOpacity>
-            </View>
-
-        </ThemedView>
-    );
+            </ThemedView>
+        );
+    }
 };
 
 
