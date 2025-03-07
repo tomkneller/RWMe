@@ -2,8 +2,7 @@ import { Text, View, Image, StyleSheet } from 'react-native';
 
 
 export const AttendeeStack = (attendeesData: { attendees: any[] }) => {
-
-    if (attendeesData) {
+    if (attendeesData && attendeesData.attendees && attendeesData.attendees.length != 0) {
         return (
             <View style={{ flexDirection: 'row', padding: 15 }}>
                 {attendeesData.attendees.map((attendee, index) => {

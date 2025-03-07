@@ -2,8 +2,8 @@ import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { StyleSheet, Text, Button, GestureResponderEvent, Image, View, TouchableOpacity } from 'react-native';
 import { Route } from '../app/models';
-import { createRequest, getUser } from '../app/db-service';
-import { useContext, useState } from 'react';
+import { createRequest, getAttendees, getUser } from '../app/db-service';
+import { useContext, useEffect, useState } from 'react';
 import AuthContext from '../app/AuthContext';
 import { AttendeeStack } from './ui/AttendeeStack';
 
@@ -13,15 +13,15 @@ export const RWMListItem: React.FC<{
 
     const { user } = useContext(AuthContext);
 
-    const [userName, setUserName] = useState('')
+    const [userName, setUserName] = useState('');
+    const [attendees, setAttendees] = useState([]);
+
 
     async function getHostName() {
         const hostName = await getUser(host_id);
 
         setUserName(hostName);
     }
-
-    getHostName();
 
     function requestJoin(route_id: number, sender_id: number): void {
         console.log('request join', route_id);
@@ -32,20 +32,20 @@ export const RWMListItem: React.FC<{
         throw new Error('Function not implemented.');
     }
 
+    async function getRouteAttendees() {
+        const attendees = await getAttendees(idroutes);
 
-    //TODO: replace with actual data
-    const attendees = [
-        { name: 'a', profilePic: require("@/assets/images/avatar.png") },
-        { name: 'b', profilePic: require("@/assets/images/avatar.png") },
-        { name: 'c', profilePic: require("@/assets/images/avatar.png") },
-        { name: 'd', profilePic: require("@/assets/images/avatar.png") },
-        { name: 'e', profilePic: require("@/assets/images/avatar.png") },
-        { name: 'f', profilePic: require("@/assets/images/avatar.png") },
-        { name: 'g', profilePic: require("@/assets/images/avatar.png") },
-        { name: 'h', profilePic: require("@/assets/images/avatar.png") },
-        { name: 'i', profilePic: require("@/assets/images/avatar.png") },
-        { name: 'j', profilePic: require("@/assets/images/avatar.png") },
-    ]
+        const newAttendees = attendees.map((attendee: { name: any, profilePic: any }) => ({ name: attendee.name, profilePic: require("@/assets/images/avatar.png") }))
+
+        setAttendees(newAttendees);
+    }
+
+    useEffect(() => {
+        getRouteAttendees();
+        getHostName();
+    }, [])
+
+
 
     return (
         <ThemedView style={{ backgroundColor: '#ffffff', marginTop: 5, borderRadius: '5%', padding: '5%', boxShadow: 'rgba(0, 0, 0, 0.35) 0px 5px 15px' }}>

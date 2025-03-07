@@ -83,7 +83,7 @@ export const acceptRequest = async (request_id: number) => {
     } catch (error: any) {
         console.error("Error accepting request:", error.response.data);
     }
-}
+};
 
 
 export const rejectRequest = async (request_id: number) => {
@@ -93,7 +93,26 @@ export const rejectRequest = async (request_id: number) => {
     } catch (error: any) {
         console.error("Error rejecting request:", error.response.data);
     }
-}
+};
+
+
+export const getAttendees = async (routeId: number) => {
+    try {
+        const response = await axios.get(`${API_BASE_URL}/attendees/${routeId}`);
+
+        if (response.data) {
+            return response.data;
+        }
+        else {
+            return null;
+        }
+
+
+    } catch (error: any) {
+        console.error('Error fetching attendees:', error.response.data);
+    }
+};
+
 
 /**
  * Create a new user in the users database
