@@ -32,6 +32,21 @@ export const RWMListItem: React.FC<{
         throw new Error('Function not implemented.');
     }
 
+
+    //TODO: replace with actual data
+    const attendees = [
+        { name: 'a', profilePic: require("@/assets/images/avatar.png") },
+        { name: 'b', profilePic: require("@/assets/images/avatar.png") },
+        { name: 'c', profilePic: require("@/assets/images/avatar.png") },
+        { name: 'd', profilePic: require("@/assets/images/avatar.png") },
+        { name: 'e', profilePic: require("@/assets/images/avatar.png") },
+        { name: 'f', profilePic: require("@/assets/images/avatar.png") },
+        { name: 'g', profilePic: require("@/assets/images/avatar.png") },
+        { name: 'h', profilePic: require("@/assets/images/avatar.png") },
+        { name: 'i', profilePic: require("@/assets/images/avatar.png") },
+        { name: 'j', profilePic: require("@/assets/images/avatar.png") },
+    ]
+
     return (
         <ThemedView style={{ backgroundColor: '#ffffff', marginTop: 5, borderRadius: '5%', padding: '5%', boxShadow: 'rgba(0, 0, 0, 0.35) 0px 5px 15px' }}>
             <ThemedText type='subtitle' style={{
@@ -59,7 +74,7 @@ export const RWMListItem: React.FC<{
                 </View>
             </View>
             <Image style={{ height: 150, width: '100%', flex: 1, justifyContent: 'center' }} source={{ uri: `https://maps.googleapis.com/maps/api/staticmap?size=400x400&center=${lat},${longi}&zoom=12&key=` }} />
-            <AttendeeStack></AttendeeStack>
+            <AttendeeStack attendees={attendees}></AttendeeStack>
             <View style={{ flexDirection: 'row' }}>
                 <TouchableOpacity onPress={() => requestJoin(idroutes, user.idusers)} style={styles.button}>
                     <Image source={require('@/assets/images/Icons/group_users_icon.png')} style={styles.image} />
