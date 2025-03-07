@@ -36,10 +36,10 @@ export default function HomeScreen() {
   }
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, backgroundColor: '#007AFF' }}>
       <TouchableOpacity onPress={openFiltersModal} style={styles.button}>
         <Image source={require('@/assets/images/Icons/filter_funnel_icon.png')} style={styles.image} />
-        <Text>Filters</Text>
+        <Text style={{ color: '#36454F' }}>Filters</Text>
       </TouchableOpacity>
       <Modal
         visible={modalOpen}
@@ -119,8 +119,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
   },
   button: {
+    borderRadius: '5%',
     width: 120,
-    backgroundColor: 'lightblue',
+    backgroundColor: '#F0F0F0',
     padding: 10, // Adjust padding as needed
     alignItems: 'center', // Center the image horizontally
     justifyContent: 'center', // Center the image vertically

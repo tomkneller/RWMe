@@ -18,6 +18,8 @@ export default function TabLayout() {
         headerRight: () => <ProfileHeaderIcon />,
         tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
         headerShown: true,
+        headerStyle: { backgroundColor: '#ffffff' },
+        headerTitleStyle: { color: '#36454F' },
         tabBarButton: HapticTab,
         tabBarBackground: TabBarBackground,
         tabBarStyle: Platform.select({
@@ -25,7 +27,7 @@ export default function TabLayout() {
             // Use a transparent background on iOS to show the blur effect
             position: 'absolute',
           },
-          default: {},
+          default: { backgroundColor: '#ffffff' },
         }),
       }}>
       <Tabs.Screen
@@ -45,9 +47,10 @@ export default function TabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
+          headerShown: false,
           title: 'Profile',
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="person.crop.circle" color={color} />,
-          tabBarBadge: 2, //replace with number of pending requests
+          tabBarBadge: 2, //TODO: replace with number of pending requests
         }}
       />
       <Tabs.Screen

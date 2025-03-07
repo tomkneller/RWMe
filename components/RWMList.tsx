@@ -112,14 +112,13 @@ export const RWMList = (props: { dist: number; terrain: string; rtDist: number; 
                         <ThemedText type='link' onPress={goToCreateRoute}
                         > host your own?</ThemedText>
                     </ThemedText>
-
                 }
 
             </ScrollView >
             <FAB
                 visible={visible}
                 icon={{ name: 'add', color: 'white' }}
-                color="green"
+                color="#007AFF"
                 placement='right'
                 onPress={() => { router.push("/createaroute") }}
             />
