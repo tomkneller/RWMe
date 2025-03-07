@@ -32,6 +32,8 @@ export const RWMListItem: React.FC<{
         throw new Error('Function not implemented.');
     }
 
+
+    //TODO: replace profilePic with picture from server
     async function getRouteAttendees() {
         const attendees = await getAttendees(idroutes);
 

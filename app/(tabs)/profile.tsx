@@ -7,6 +7,7 @@ import { AirbnbRating } from '@rneui/themed';
 import AuthContext from '../AuthContext';
 import { useContext } from 'react';
 import { router } from 'expo-router';
+import { StarRating } from '../../components/ui/StarRating';
 
 
 export default function Profile() {
@@ -93,11 +94,7 @@ export default function Profile() {
       />
       <ThemedText type="title">{accountName}</ThemedText>
       <ThemedText>Account Created: {accountCreated}</ThemedText>
-      <AirbnbRating
-        isDisabled={true}
-        defaultRating={accountRating}
-        size={12}
-      />
+      <StarRating rating={accountRating} />
       <ThemedText>Rating: {accountRating}/5</ThemedText>
       <View style={{ flexDirection: 'row' }}>
         <TouchableOpacity onPress={handleSendMessage} style={styles.button}>

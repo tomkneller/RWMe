@@ -15,6 +15,7 @@ const MAPPING = {
   'chevron.right': 'chevron-right',
   'safari': 'explore',
   'person.crop.circle': 'face',
+  'star.fill': 'star',
 
 } as Partial<
   Record<
