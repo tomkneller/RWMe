@@ -3,11 +3,11 @@ import * as SecureStore from 'expo-secure-store';
 import axios from 'axios';
 import { ThemedText } from '../components/ThemedText';
 import { apiLogin } from './db-service';
-import { UserAccount } from "@/app/models/index";
+import { AccountAuth } from "@/app/models/index";
 import { router } from 'expo-router';
 
 interface AuthContextType {
-    user: UserAccount | null;
+    user: AccountAuth | null;
     login: (userData: any) => Promise<void>;
     logout: () => Promise<void>;
     isLoading: boolean;
@@ -23,7 +23,7 @@ export const AuthContext = createContext<AuthContextType>({
 });
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-    const [user, setUser] = useState({ name: '', password: '' });
+    const [user, setUser] = useState({ email: '', password: '' });
     const [isLoading, setIsLoading] = useState(true);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
 
@@ -67,9 +67,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     }, []);
 
-    const login = async (userData: { name: string, password: string }) => {
+    const login = async (userData: { email: string, password: string }) => {
         console.log(userData);
-
 
         try {
             //API login request
@@ -94,7 +93,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             await SecureStore.deleteItemAsync('accessToken');
             // ... (delete refresh token when stored)
 
-            setUser({ name: '', password: '' });
+            setUser({ email: '', password: '' });
             setIsAuthenticated(false);
         } catch (error) {
             console.error("Logout Error:", error);

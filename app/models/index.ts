@@ -6,6 +6,11 @@ export type UserAccount = {
     password: string;
 };
 
+export type AccountAuth = {
+    email: string;
+    password: string;
+};
+
 export type Route = {
     idroutes: number;
     routeName: string;

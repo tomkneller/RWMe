@@ -6,7 +6,7 @@ import { ThemedText } from "../../components/ThemedText";
 
 
 const LoginScreen = () => {  // You might receive the navigation prop
-    const [name, setUsername] = useState('');
+    const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [isLoading, setIsLoading] = useState(false); // For loading indicator
     const { login } = useContext(AuthContext); // Access the login function from the context
@@ -15,7 +15,7 @@ const LoginScreen = () => {  // You might receive the navigation prop
         setIsLoading(true); // Show loading indicator
 
         try {
-            const userData = { name, password }; // Prepare user data
+            const userData = { email, password }; // Prepare user data
             await login(userData); // Call the login function from the context
             router.replace("/(tabs)/profile"); // Navigate after successful login
         } catch (error: any) {
@@ -41,9 +41,9 @@ const LoginScreen = () => {  // You might receive the navigation prop
                 <View style={{ padding: 30 }}>
                     <TextInput
                         style={styles.input}
-                        placeholder="Username"
-                        onChangeText={setUsername}
-                        value={name}
+                        placeholder="Email"
+                        onChangeText={setEmail}
+                        value={email}
                         autoCapitalize="none"
                     />
                     <TextInput
@@ -52,6 +52,7 @@ const LoginScreen = () => {  // You might receive the navigation prop
                         onChangeText={setPassword}
                         value={password}
                         secureTextEntry
+                        autoCapitalize="none"
                     />
                     <Button title="Login" onPress={handleLogin} disabled={isLoading} />
 

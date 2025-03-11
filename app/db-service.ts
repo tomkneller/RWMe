@@ -1,6 +1,6 @@
 import axios from 'axios';
 import * as SecureStore from 'expo-secure-store';
-import { UserAccount, Route } from "@/app/models/index";
+import { UserAccount, Route, AccountAuth } from "@/app/models/index";
 
 const API_BASE_URL = 'http://192.168.1.112:5000/api';
 
@@ -130,7 +130,7 @@ export const createUser = async (name: string, email: string, phoneNo: string, p
     }
 };
 
-export const apiLogin = async (userData: UserAccount) => {
+export const apiLogin = async (userData: AccountAuth) => {
     try {
         const response = await axios.post(`${API_BASE_URL}/users/login`, userData); // Your Express route
 
@@ -178,6 +178,17 @@ export const getRoutes = async () => {
         return response.data;
     } catch (error) {
         console.error('Error fetching routes:', error);
+    }
+};
+
+
+//Get all routes from routes database using user specified host 
+export const getRoutesByHost = async (hostId: number) => {
+    try {
+        const response = await axios.get(`${API_BASE_URL}/routes/${hostId}`);
+        return response.data;
+    } catch (error) {
+        console.error('Error fetching routes from user:', error);
     }
 };
 
