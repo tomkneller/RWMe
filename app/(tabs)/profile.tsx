@@ -1,18 +1,27 @@
-import { StyleSheet, Text, Button, Image, FlatList, View, Alert, TouchableOpacity, SafeAreaView } from 'react-native';
+import { StyleSheet, Text, Button, Image, FlatList, View, Alert, TouchableOpacity, SafeAreaView, Modal, ScrollView } from 'react-native';
 
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { Avatar } from '@rneui/themed';
 import { AirbnbRating } from '@rneui/themed';
 import AuthContext from '../AuthContext';
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 import { router } from 'expo-router';
 import { StarRating } from '../../components/ui/StarRating';
+import { getRoutesByHost } from '../db-service';
+import { RWMListItem } from '../../components/RWMListItem';
+import { Route } from '../models';
+import { calculateDistance } from '../filterUtils';
+import { useLocation } from '../../hooks/useLocation';
+import { color } from '@rneui/base';
 
 
 export default function Profile() {
   const { user } = useContext(AuthContext);
   const { logout } = useContext(AuthContext); // Access the logout function from the context
+
+  const [meetupsModalVisible, setMeetupsModalVisible] = useState(false);
+  const [routes, setRoutes] = useState<Route[]>();
 
   let accountName = "placeholder";
   const accountCreated = '01/01/2025';
@@ -35,7 +44,7 @@ export default function Profile() {
   };
 
   //TODO: Placeholder Data: move this to pull from database
-  const DATA = [
+  let DATA = [
     {
       id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',
       title: 'Great Guy',
@@ -75,12 +84,20 @@ export default function Profile() {
     </View>
   );
 
-  function handleSendMessage(event: GestureResponderEvent): void {
+
+  async function getRouteByHost() {
+    const data = await getRoutesByHost(2);
+
+    setRoutes(data);
+  }
+
+  function handleSendMessage(event: GestureResponderEvent) {
     throw new Error('Function not implemented.');
   }
 
-  function handleViewMeetups(event: GestureResponderEvent): void {
-    throw new Error('Function not implemented.');
+  function handleViewMeetups() {
+    getRouteByHost();
+    setMeetupsModalVisible(true);
   }
 
   return (
@@ -122,7 +139,20 @@ export default function Profile() {
           keyExtractor={item => item.id}
         />
       </ThemedView>
-    </View>
+
+
+      <Modal
+        visible={meetupsModalVisible}
+        transparent={false}
+        onRequestClose={() => setMeetupsModalVisible(!meetupsModalVisible)}>
+        <ScrollView style={{ height: 500, backgroundColor: '#007AFF' }}>
+          {routes?.length && routes?.length >= 0 && routes.map((route) => (
+            <RWMListItem key={route.idroutes} routeData={route} />
+          ))}
+        </ScrollView>
+        <Button title="close" onPress={() => setMeetupsModalVisible(!meetupsModalVisible)}></Button>
+      </Modal>
+    </View >
   );
 }
 

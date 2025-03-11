@@ -77,7 +77,7 @@ export const RWMListItem: React.FC<{
                     <View style={{ flexDirection: 'column' }}>
                         <ThemedText style={styles.containerContentHeader} type='defaultSemiBold'>Distance away:</ThemedText>
                         {/* <ThemedText id='distanceFromUser'>{item.distanceFromUser} miles</ThemedText> */}
-                        <ThemedText style={styles.containerContentText} id='distanceFromUser'>{distFromUser.toFixed(2)} Km</ThemedText>
+                        <ThemedText style={styles.containerContentText} id='distanceFromUser'>{distFromUser ? distFromUser.toFixed(2) : 0} Km</ThemedText>
                     </View>
                     <View style={{ flexDirection: 'column' }}>
                         <ThemedText style={styles.containerContentHeader} type='defaultSemiBold'>Route Distance:</ThemedText>
