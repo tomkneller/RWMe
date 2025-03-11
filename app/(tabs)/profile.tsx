@@ -1,4 +1,4 @@
-import { StyleSheet, Text, Button, Image, FlatList, View, Alert, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, Button, Image, FlatList, View, Alert, TouchableOpacity, SafeAreaView } from 'react-native';
 
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
@@ -84,16 +84,16 @@ export default function Profile() {
   }
 
   return (
-    <ThemedView>
+    <View style={{ flex: 1, top: 50 }}>
       <Avatar
         size={'large'}
         rounded
         source={require('@/assets/images/avatar.png')}
         title="BP"
-        containerStyle={{ backgroundColor: "blue" }}
+        containerStyle={{ backgroundColor: "blue", alignSelf: 'center' }}
       />
       <ThemedText type="title">{accountName}</ThemedText>
-      <ThemedText>Account Created: {accountCreated}</ThemedText>
+      <ThemedText>Member since: {accountCreated}</ThemedText>
       <StarRating rating={accountRating} />
       <ThemedText>Rating: {accountRating}/5</ThemedText>
       <View style={{ flexDirection: 'row' }}>
@@ -122,7 +122,7 @@ export default function Profile() {
           keyExtractor={item => item.id}
         />
       </ThemedView>
-    </ThemedView>
+    </View>
   );
 }
 

@@ -3,10 +3,10 @@ import { IconSymbol } from './IconSymbol';
 
 export const StarRating = ({ rating }) => {
     return (
-        <View style={{ flexDirection: 'row', padding: 15 }}>
+        <View style={{ flexDirection: 'row', padding: 5 }}>
             {Array.from({ length: rating }, (_, index) =>
             (
-                <IconSymbol style={{ left: 3 * index }} size={25} name="star.fill" color={'gold'} />
+                <IconSymbol key={index} style={{ left: 1 * index }} size={25} name="star.fill" color={'gold'} />
             ))}
         </View>
     )
