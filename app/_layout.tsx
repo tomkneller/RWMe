@@ -13,7 +13,7 @@ import { BackHandler } from 'react-native';
 SplashScreen.preventAutoHideAsync();
 
 
-function NavigationHandler({ loaded }) {
+function NavigationHandler({ loaded }: any) {
   const { user, isLoading, isAuthenticated } = useContext(AuthContext);
 
   useEffect(() => {

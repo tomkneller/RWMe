@@ -23,7 +23,7 @@ export const AuthContext = createContext<AuthContextType>({
 });
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-    const [user, setUser] = useState({ email: '', password: '' });
+    const [user, setUser] = useState({ idusers: -1, email: '', password: '' });
     const [isLoading, setIsLoading] = useState(true);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
 
@@ -93,7 +93,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             await SecureStore.deleteItemAsync('accessToken');
             // ... (delete refresh token when stored)
 
-            setUser({ email: '', password: '' });
+            setUser({ idusers: -1, email: '', password: '' });
             setIsAuthenticated(false);
         } catch (error) {
             console.error("Logout Error:", error);

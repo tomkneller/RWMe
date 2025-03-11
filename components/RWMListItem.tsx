@@ -1,8 +1,8 @@
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
-import { StyleSheet, Text, Button, GestureResponderEvent, Image, View, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, GestureResponderEvent, Image, View, TouchableOpacity } from 'react-native';
 import { Route } from '../app/models';
-import { createRequest, getAttendees, getUserDetails, getUserName } from '../app/db-service';
+import { createRequest, getAttendees, getUserName } from '../app/db-service';
 import { useContext, useEffect, useState } from 'react';
 import AuthContext from '../app/AuthContext';
 import { AttendeeStack } from './ui/AttendeeStack';
@@ -89,8 +89,7 @@ export const RWMListItem: React.FC<{
                 <View style={{ flexDirection: 'row', justifyContent: 'space-evenly' }}>
                     <View style={{ flexDirection: 'column' }}>
                         <ThemedText style={styles.containerContentHeader} type='defaultSemiBold'>Distance away:</ThemedText>
-                        {/* <ThemedText id='distanceFromUser'>{item.distanceFromUser} miles</ThemedText> */}
-                        <ThemedText style={styles.containerContentText} id='distanceFromUser'>{distFromUser ? distFromUser.toFixed(2) : 0} Km</ThemedText>
+                        <ThemedText style={styles.containerContentText} id='distanceFromUser'>{distFromUser ? distFromUser.toFixed(2) : 'Unknown'} Km</ThemedText>
                     </View>
                     <View style={{ flexDirection: 'column' }}>
                         <ThemedText style={styles.containerContentHeader} type='defaultSemiBold'>Route Distance:</ThemedText>
@@ -104,7 +103,7 @@ export const RWMListItem: React.FC<{
                 <Image style={{ height: 150, width: '100%', flex: 1, justifyContent: 'center' }} source={{ uri: `https://maps.googleapis.com/maps/api/staticmap?size=400x400&center=${lat},${longi}&zoom=12&key=` }} />
                 <AttendeeStack key={idroutes} attendees={attendees}></AttendeeStack>
                 <View style={{ flexDirection: 'row' }}>
-                    <TouchableOpacity onPress={() => requestJoin(idroutes, user.idusers)} style={styles.button}>
+                    <TouchableOpacity onPress={() => requestJoin(idroutes, user && user.idusers ? user.idusers : -1)} style={styles.button}>
                         <Image source={require('@/assets/images/Icons/group_users_icon.png')} style={styles.image} />
                         <Text style={styles.buttonText}>Join</Text>
                     </TouchableOpacity>

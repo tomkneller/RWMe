@@ -88,12 +88,18 @@ export const RWMList = (props: { dist: number; terrain: string; rtDist: number; 
     }, [loadDataCallback]);
 
 
+    /**
+     * Navigate to route creation
+     */
     function goToCreateRoute() {
         router.push("/(tabs)/createaroute"); // Navigate to login instead
     }
 
 
-    function goToSearch(event: GestureResponderEvent): void {
+    /**
+     * TODO: Navigate to search
+     */
+    function goToSearch(): void {
         throw new Error('Function not implemented.');
     }
 

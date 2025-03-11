@@ -2,11 +2,11 @@ import { StyleSheet, Button, TextInput, View, Alert, Text, Image, TouchableOpaci
 import React, { useContext, useEffect, useState } from 'react'
 import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
-import RNDateTimePicker from '@react-native-community/datetimepicker';
+import DateTimePicker, { AndroidNativeProps } from '@react-native-community/datetimepicker';
 
 import * as DocumentPicker from 'expo-document-picker';
 import { Picker } from '@react-native-picker/picker';
-import { createRoute } from '../db-service';
+import { createRoute, getUserName } from '../db-service';
 import { getStartCoordinates, calculateDistances } from '../gpxParsingUtils';
 import { router } from 'expo-router';
 import AuthContext from '../AuthContext';
@@ -20,12 +20,12 @@ interface PaceState {
 }
 
 export default function CreateARoute() {
-  const [mode, setMode] = useState('date');
+  const [mode, setMode] = useState<AndroidNativeProps["mode"]>('date');
   const [show, setShow] = useState(false);
 
   const [routeNameText, setRouteNameText] = useState('');
 
-  const [selectedTerrainType, setSelectedTerrainType] = useState("");
+  const [selectedTerrainType, setSelectedTerrainType] = useState("Mixed");
   let [routeDistance, setRouteDistance] = useState(0);
   let [routeStartLat, setRouteStartLat] = useState(0);
   let [routeStartLong, setRouteStartLong] = useState(0);
@@ -41,16 +41,28 @@ export default function CreateARoute() {
   const [routePaceSeconds, setRoutePaceSeconds] = useState<string | undefined>('00');
 
   const { user } = useContext(AuthContext);
+  let email = "placeholder";
   let accountName = "placeholder";
 
-  if (user) {
-    accountName = user.name;
+
+
+
+  async function getCurrentUserName(userId: number) {
+    accountName = await getUserName(userId);
   }
 
+
   useEffect(() => {
+    if (user && user.idusers) {
+      email = user.email;
+
+      getCurrentUserName(user.idusers);
+    }
+
     if (fileContent) { // Check if fileContent has been updated (is not null)
       updateStartDist();
     }
+
   }, [fileContent]);
 
   const onDateChange = (event: any, selectedDate: Date | undefined) => {
@@ -81,7 +93,7 @@ export default function CreateARoute() {
     setAdditionalDetails(newAdditionalDetails); // Update the state with the new text
   };
 
-  const showMode = (currentMode: string) => {
+  const showMode = (currentMode: AndroidNativeProps["mode"]) => {
     setShow(true);
     setMode(currentMode);
   };
@@ -115,7 +127,7 @@ export default function CreateARoute() {
     if (!startDate) {
       errors.push("Valid start date and time required");
     }
-    if (!accountName) {
+    if (!email) {
       errors.push("You need to be logged in.");
     }
 
@@ -131,9 +143,12 @@ export default function CreateARoute() {
     }
 
     //TODO: Currently using current users name for accountname, should probably pass name from ID
-    await createRoute(routeNameText, routeDistance, routePaceMins + ':' + routePaceSeconds, routeStartLat, routeStartLong, startDate, accountName, additionalDetails, fileContent, selectedTerrainType)
+    if (user && user.idusers) {
+      await createRoute(routeNameText, routeDistance, routePaceMins + ':' + routePaceSeconds, routeStartLat, routeStartLong, startDate, user.idusers, additionalDetails, fileContent, selectedTerrainType)
 
-    router.push("/"); // Navigate home after successful route creation
+      router.push("/"); // Navigate home after successful route creation
+    }
+
   }
 
   const readGPXRouteDistance = () => {
@@ -179,12 +194,6 @@ export default function CreateARoute() {
       headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
       headerImage={
         <Image source={require('@/assets/images/placeholdermap.png')} style={{ height: 310, width: '100%' }}></Image>
-        // <IconSymbol
-        //   size={310}
-        //   color="#808080"
-        //   name="chevron.left.forwardslash.chevron.right"
-        //   style={styles.headerImage}
-        // />
       }
     >
       <ThemedText type='title'>Create a new Route</ThemedText>
@@ -196,14 +205,12 @@ export default function CreateARoute() {
       <Seperator />
       {/* TODO: Start time (mandatory) - use time picker */}
       <ThemedText type='subtitle'>Time & Date</ThemedText>
-
       <View style={{ flexDirection: 'row', justifyContent: 'space-evenly' }}>
         <TouchableOpacity onPress={showDatepicker} style={styles.button}>
           <Image source={require('@/assets/images/Icons/calendar_icon.png')} style={styles.image} />
           <Text>Date</Text>
           <Text style={{ textAlign: 'center' }}>{date.toISOString().slice(0, 10).replace('T', ' ')}</Text>
         </TouchableOpacity>
-
 
         <TouchableOpacity onPress={showTimepicker} style={styles.button}>
           <Image source={require('@/assets/images/Icons/clock_icon.png')} style={styles.image} />
@@ -212,9 +219,8 @@ export default function CreateARoute() {
         </TouchableOpacity>
       </View>
 
-      {/* <ThemedText>selected: {date.toISOString().slice(0, 19).replace('T', ' ')}</ThemedText> */}
       {show && (
-        <RNDateTimePicker
+        <DateTimePicker
           testID="dateTimePicker"
           value={date}
           mode={mode}
@@ -308,3 +314,5 @@ const styles = StyleSheet.create({
     resizeMode: 'contain', // Or 'cover', 'stretch', etc.
   },
 });
+
+

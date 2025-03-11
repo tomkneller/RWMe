@@ -26,7 +26,7 @@ export default function Profile() {
   const [meetupsModalVisible, setMeetupsModalVisible] = useState(false);
   const [routes, setRoutes] = useState<Route[]>();
 
-  const [userProfileDetails, setUserProfileDetails] = useState<UserDetails>();
+  const [userProfileDetails, setUserProfileDetails] = useState<UserDetails>({ idusers: -1, name: "", email: "", phoneNo: -1 });
 
 
   async function getUserProfileDetails() {
@@ -117,7 +117,10 @@ export default function Profile() {
     setRoutes(data);
   }
 
-  function handleSendMessage(event: GestureResponderEvent) {
+  /**
+   * TODO: should open send message modal
+   */
+  function handleSendMessage() {
     throw new Error('Function not implemented.');
   }
 

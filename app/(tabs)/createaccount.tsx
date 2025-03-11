@@ -3,7 +3,7 @@ import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import React, { useContext, useState } from 'react';
-import { UserAccount } from '../models';
+import { UserDetails } from '../models';
 import { createUser } from '../db-service';
 import { router } from 'expo-router';
 import AuthContext from '../AuthContext';
@@ -11,7 +11,7 @@ import BouncyCheckbox from "react-native-bouncy-checkbox";
 import { terms } from '@/assets/data/terms.json'
 
 export default function CreateAccount() {
-    const [users, setUsers] = useState<UserAccount[]>([]);
+    const [users, setUsers] = useState<UserDetails[]>([]);
     const [newUserName, setNewUserName] = useState('');
     const [newUserEmail, setNewUserEmail] = useState('');
     const [newUserPhone, setNewUserPhone] = useState('');

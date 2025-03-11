@@ -9,7 +9,7 @@ export default function PendingRequests() {
     <ThemedView>
       <InviteRequestList />
 
-      <Modal visible='false'>
+      <Modal visible={false}>
         <Text>Give a reason?</Text>
         <TextInput></TextInput>
       </Modal>

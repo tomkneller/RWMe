@@ -6,7 +6,7 @@ export type UserDetails = {
 };
 
 export type AccountAuth = {
-    idusers: number,
+    idusers?: number,
     email: string;
     password: string;
 };

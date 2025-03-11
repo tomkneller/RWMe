@@ -26,7 +26,7 @@ const LoginScreen = () => {  // You might receive the navigation prop
         }
     };
 
-    function goToAccountCreate(event: GestureResponderEvent): void {
+    function goToAccountCreate(): void {
         router.push("/(tabs)/createaccount"); // Navigate to account creation instead
     }
 
