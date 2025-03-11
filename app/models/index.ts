@@ -1,12 +1,12 @@
-export type UserAccount = {
+export type UserDetails = {
     idusers: number;
     name: string;
     email: string;
     phoneNo: number;
-    password: string;
 };
 
 export type AccountAuth = {
+    idusers: number,
     email: string;
     password: string;
 };

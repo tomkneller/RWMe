@@ -19,24 +19,40 @@ export const getUsers = async () => {
 /**
  * Get a users name by user id
  */
-export const getUser = async (userId: number) => {
+export const getUserName = async (userId: number) => {
     try {
         const response = await axios.get(`${API_BASE_URL}/users/name?idusers=${userId}`);
 
-        // console.log("response data");
-
-        // console.log(response.data.username.name); // The user data from the database
-        //console.log(response);
-
-        if (response.data.username) {
-            return response.data.username.name;
+        if (response.data.name) {
+            return response.data.name;
         }
         else {
             return null;
         }
 
 
-    } catch (error) {
+    } catch (error: any) {
+        console.error('Error fetching user:', error.response.data);
+    }
+}
+
+
+/**
+ * Get a users details by user id
+ */
+export const getUserDetails = async (userId: number) => {
+    try {
+        const response = await axios.get(`${API_BASE_URL}/users/name?idusers=${userId}`);
+
+        if (response.data) {
+            return response.data;
+        }
+        else {
+            return null;
+        }
+
+
+    } catch (error: any) {
         console.error('Error fetching user:', error.response.data);
     }
 }

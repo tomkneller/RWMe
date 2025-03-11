@@ -2,11 +2,12 @@ import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { StyleSheet, Text, Button, GestureResponderEvent, Image, View, TouchableOpacity } from 'react-native';
 import { Route } from '../app/models';
-import { createRequest, getAttendees, getUser } from '../app/db-service';
+import { createRequest, getAttendees, getUserDetails, getUserName } from '../app/db-service';
 import { useContext, useEffect, useState } from 'react';
 import AuthContext from '../app/AuthContext';
 import { AttendeeStack } from './ui/AttendeeStack';
 import { getDateTimeReadable } from '../app/utils';
+import { Link, router } from 'expo-router';
 
 export const RWMListItem: React.FC<{
     routeData: Route;
@@ -17,10 +18,16 @@ export const RWMListItem: React.FC<{
     const [userName, setUserName] = useState('');
     const [attendees, setAttendees] = useState([]);
 
-    async function getHostName() {
-        const hostName = await getUser(host_id);
 
-        setUserName(hostName);
+    const userIdToPass = user?.idusers;
+
+    async function getHostName() {
+        const hostDetails = await getUserName(host_id);
+
+        console.log(hostDetails);
+
+
+        setUserName(hostDetails);
     }
 
     function requestJoin(route_id: number, sender_id: number): void {
@@ -32,6 +39,9 @@ export const RWMListItem: React.FC<{
         throw new Error('Function not implemented.');
     }
 
+    const handleProfileNavigation = () => {
+        router.push({ pathname: '/profile', params: { userId: userIdToPass } });
+    };
 
     //TODO: replace profilePic with picture from server
     async function getRouteAttendees() {
@@ -65,7 +75,10 @@ export const RWMListItem: React.FC<{
                     <View style={{ flexDirection: 'column' }}>
                         <View style={{ flexDirection: 'row' }}>
                             <ThemedText style={styles.containerContentHeader} type='defaultSemiBold'>Host: </ThemedText>
-                            <ThemedText style={styles.containerContentText} id='routeHost'>{userName}</ThemedText>
+
+                            <Link href={{ pathname: '/(tabs)/profile', params: { userId: host_id } }}>
+                                <ThemedText type='link' id='routeHost'>{userName}</ThemedText>
+                            </Link>
                         </View>
                         <View style={{ flexDirection: 'row' }}>
                             <ThemedText style={styles.containerContentHeader} type='defaultSemiBold'>Start Time: </ThemedText>

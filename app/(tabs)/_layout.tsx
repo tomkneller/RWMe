@@ -49,6 +49,7 @@ export default function TabLayout() {
         options={{
           headerShown: false,
           title: 'Profile',
+          href: { pathname: '/(tabs)/profile' },
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="person.crop.circle" color={color} />,
           tabBarBadge: 2, //TODO: replace with number of pending requests
         }}

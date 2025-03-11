@@ -1,34 +1,60 @@
-import { StyleSheet, Text, Button, Image, FlatList, View, Alert, TouchableOpacity, SafeAreaView, Modal, ScrollView } from 'react-native';
+import { StyleSheet, Text, Button, Image, FlatList, View, Alert, TouchableOpacity, Modal, ScrollView } from 'react-native';
 
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { Avatar } from '@rneui/themed';
-import { AirbnbRating } from '@rneui/themed';
 import AuthContext from '../AuthContext';
-import { useContext, useState } from 'react';
-import { router } from 'expo-router';
+import { useContext, useEffect, useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
 import { StarRating } from '../../components/ui/StarRating';
-import { getRoutesByHost } from '../db-service';
+import { getRoutesByHost, getUserDetails } from '../db-service';
 import { RWMListItem } from '../../components/RWMListItem';
-import { Route } from '../models';
-import { calculateDistance } from '../filterUtils';
-import { useLocation } from '../../hooks/useLocation';
-import { color } from '@rneui/base';
+import { Route, UserDetails } from '../models';
 
 
 export default function Profile() {
+
+  const { userId } = useLocalSearchParams();
+
   const { user } = useContext(AuthContext);
   const { logout } = useContext(AuthContext); // Access the logout function from the context
 
+
+  console.log("itsame", user?.idusers);
+
+
   const [meetupsModalVisible, setMeetupsModalVisible] = useState(false);
   const [routes, setRoutes] = useState<Route[]>();
+
+  const [userProfileDetails, setUserProfileDetails] = useState<UserDetails>();
+
+
+  async function getUserProfileDetails() {
+    const details = await getUserDetails(parseInt(userId[0]));
+
+    setUserProfileDetails(details);
+  }
+
+
+  useEffect(() => {
+    if (!userId) {
+      const defaultUserId = user?.idusers;
+      router.replace({ pathname: '/(tabs)/profile', params: { userId: defaultUserId } });
+    }
+
+    getUserProfileDetails();
+
+  }, [userId]);
+
+  console.log(userProfileDetails);
+
 
   let accountName = "placeholder";
   const accountCreated = '01/01/2025';
   const accountRating = 4;
 
-  if (user) {
-    accountName = user.name;
+  if (userProfileDetails) {
+    // accountName = userProfileDetails.name;
   }
 
   const handleLogout = async () => {
@@ -86,7 +112,7 @@ export default function Profile() {
 
 
   async function getRouteByHost() {
-    const data = await getRoutesByHost(2);
+    const data = await getRoutesByHost(userProfileDetails.idusers);
 
     setRoutes(data);
   }
@@ -100,6 +126,10 @@ export default function Profile() {
     setMeetupsModalVisible(true);
   }
 
+
+  console.log(userProfileDetails);
+
+
   return (
     <View style={{ flex: 1, top: 50 }}>
       <Avatar
@@ -109,27 +139,33 @@ export default function Profile() {
         title="BP"
         containerStyle={{ backgroundColor: "blue", alignSelf: 'center' }}
       />
-      <ThemedText type="title">{accountName}</ThemedText>
+      <ThemedText type="title">{userProfileDetails ? userProfileDetails.name : "test"}</ThemedText>
       <ThemedText>Member since: {accountCreated}</ThemedText>
       <StarRating rating={accountRating} />
       <ThemedText>Rating: {accountRating}/5</ThemedText>
-      <View style={{ flexDirection: 'row' }}>
-        <TouchableOpacity onPress={handleSendMessage} style={styles.button}>
-          <Image source={require('@/assets/images/Icons/message_icon.png')} style={styles.image} />
-          <Text>Send Message</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity onPress={handleViewMeetups} style={styles.button}>
-          <Image source={require('@/assets/images/Icons/group_users_icon.png')} style={styles.image} />
-          <Text>View Meetups</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity onPress={handleLogout} style={styles.button}>
-          <Image source={require('@/assets/images/Icons/log_out_icon.png')} style={styles.image} />
-          <Text>Log Out</Text>
-        </TouchableOpacity>
-
-      </View>
+      {userProfileDetails && user && userProfileDetails.email == user.email ? (
+        <View style={{ flexDirection: 'row' }}>
+          <TouchableOpacity onPress={handleViewMeetups} style={styles.button}>
+            <Image source={require('@/assets/images/Icons/group_users_icon.png')} style={styles.image} />
+            <Text>View My Meetups</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={handleLogout} style={styles.button}>
+            <Image source={require('@/assets/images/Icons/log_out_icon.png')} style={styles.image} />
+            <Text>Log Out</Text>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <View style={{ flexDirection: 'row' }}>
+          <TouchableOpacity onPress={handleSendMessage} style={styles.button}>
+            <Image source={require('@/assets/images/Icons/message_icon.png')} style={styles.image} />
+            <Text>Send Message</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={handleViewMeetups} style={styles.button}>
+            <Image source={require('@/assets/images/Icons/group_users_icon.png')} style={styles.image} />
+            <Text>View Meetups</Text>
+          </TouchableOpacity>
+        </View>)
+      }
       <ThemedView>
         <ThemedText type="subtitle">Reviews</ThemedText>
         <FlatList
@@ -139,8 +175,6 @@ export default function Profile() {
           keyExtractor={item => item.id}
         />
       </ThemedView>
-
-
       <Modal
         visible={meetupsModalVisible}
         transparent={false}
