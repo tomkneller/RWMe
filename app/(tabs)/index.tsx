@@ -13,6 +13,9 @@ import React from 'react';
 export default function HomeScreen() {
   const [withinDistance, setWithinDistance] = useState('');
   const [terrainType, setTerrainType] = useState('any');
+
+  const [sortByType, setSortByType] = useState('any');
+
   const [routeDistance, setRouteDistance] = useState('');
   const [pace, setPace] = useState('');
 
@@ -49,7 +52,18 @@ export default function HomeScreen() {
           <View style={{ flexDirection: 'column' }}>
             <View >
               <ThemedText type='subtitle'>Sort By: </ThemedText>
-
+              <Picker
+                style={{
+                  backgroundColor: 'white'
+                }}
+                selectedValue={sortByType}
+                onValueChange={(itemValue, itemIndex) =>
+                  setSortByType(itemValue)
+                }>
+                <Picker.Item label="Distance Away" value="distanceAway" />
+                <Picker.Item label="Route Distance" value="routeDistance" />
+                <Picker.Item label="Start Date" value="startDate" />
+              </Picker>
             </View>
             <View >
               <ThemedText type='subtitle'>Max Pace: </ThemedText>
@@ -96,10 +110,10 @@ export default function HomeScreen() {
             </View>
           </View>
         </ThemedView>
-        <Button title='Show Results' onPress={() => setModalOpen(false)}></Button>
+        <Button title='Filter' onPress={() => setModalOpen(false)}></Button>
       </Modal>
 
-      <RWMList dist={parseInt(withinDistance)} terrain={terrainType} rtDist={parseInt(routeDistance)} maxPace={routePaceMins + ':' + routePaceSeconds} />
+      <RWMList dist={parseInt(withinDistance)} terrain={terrainType} rtDist={parseInt(routeDistance)} maxPace={routePaceMins + ':' + routePaceSeconds} sortBy={sortByType} />
 
     </View >
   );

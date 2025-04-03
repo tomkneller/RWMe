@@ -9,9 +9,9 @@ import { FAB } from '@rneui/themed';
 import { router } from 'expo-router';
 import { ThemedText } from './ThemedText';
 
-export const RWMList = (props: { dist: number; terrain: string; rtDist: number; maxPace: string; }) => {
+export const RWMList = (props: { dist: number; terrain: string; rtDist: number; maxPace: string; sortBy: string }) => {
 
-    const { dist, terrain, rtDist, maxPace } = props;
+    const { dist, terrain, rtDist, maxPace, sortBy } = props;
 
     const { location, locationError, loading: locationLoading } = useLocation();
 
@@ -24,6 +24,7 @@ export const RWMList = (props: { dist: number; terrain: string; rtDist: number; 
     const [isFilterByRouteDistanceEnabled, setIsFilterByRouteDistanceEnabled] = useState(false);
     const [isFilterByTerrainTypeEnabled, setIsFilterByTerrainTypeEnabled] = useState(false);
     const [isFilterByPaceEnabled, setIsFilterByPaceEnabled] = useState(false);
+
     const [visible, setVisible] = useState(true);
 
 
@@ -51,15 +52,31 @@ export const RWMList = (props: { dist: number; terrain: string; rtDist: number; 
         }
     }, []);
 
+    const sortRoutes = () => {
+        let sorted = [...routes].sort((a, b) => {
+            if (sortBy == "startDate") {
+                return a.routeDateTime < b.routeDateTime ? 1 : -1;
+            }
+            else if (sortBy == "routeDistance") {
+                return a.distance > b.distance ? 1 : -1;
+            }
+            else if (sortBy == "distanceAway") {
+                return a.distFromUser > b.distFromUser ? 1 : -1;
+            }
+            else {
+                return a.distFromUser > b.distFromUser ? 1 : -1;
+            }
+        })
+        return sorted;
+    }
+
     const applyFilters = () => {
         setIsFilterByRouteDistanceEnabled(rtDist !== null && !isNaN(Number(rtDist)) && Number(rtDist) >= 0);
         setIsilterByRouteLocationEnabled(dist !== null && !isNaN(Number(dist)) && Number(dist) >= 0);
         setIsFilterByTerrainTypeEnabled(terrain != "any");
         setIsFilterByPaceEnabled(maxPace != null && maxPace != '00:00' && maxPace != '');
 
-        let filtered = [...routes].sort((a, b) => {
-            return a.distFromUser > b.distFromUser ? 1 : -1;
-        })
+        let filtered = sortRoutes();
 
         //Todo: 10000 should be changed to a nice user friendly default value
         if (!locationLoading && location) {
@@ -79,7 +96,7 @@ export const RWMList = (props: { dist: number; terrain: string; rtDist: number; 
 
         applyFilters();
 
-    }, [loadDataCallback, locationLoading, dist, terrain, rtDist, maxPace, isFilterByRouteDistanceEnabled, isilterByRouteLocationEnabled, isFilterByTerrainTypeEnabled, isFilterByPaceEnabled]);
+    }, [loadDataCallback, locationLoading, dist, terrain, rtDist, maxPace, isFilterByRouteDistanceEnabled, isilterByRouteLocationEnabled, isFilterByTerrainTypeEnabled, isFilterByPaceEnabled, sortBy]);
 
     const onRefresh = useCallback(() => { // Function for pull-to-refresh
         console.log("Refreshing");
