@@ -10,9 +10,12 @@ import { StarRating } from '../../components/ui/StarRating';
 import { getRoutesByHost, getUserDetails } from '../db-service';
 import { RWMListItem } from '../../components/RWMListItem';
 import { Route, UserDetails } from '../models';
+import { calculateDistance } from '../filterUtils';
+import { useLocation } from '../../hooks/useLocation';
 
 
 export default function Profile() {
+  const { location, locationError, loading: locationLoading } = useLocation();
 
   const { userId } = useLocalSearchParams();
 
@@ -55,6 +58,16 @@ export default function Profile() {
 
   if (userProfileDetails) {
     // accountName = userProfileDetails.name;
+  }
+
+  if (!locationLoading) {
+    if (location && routes) {
+      for (let index = 0; index < routes.length; index++) {
+        routes[index].distFromUser = calculateDistance(location.coords.latitude, location.coords.longitude, routes[index].lat, routes[index].longi);
+      }
+    } else {
+      console.error(locationError);
+    }
   }
 
   const handleLogout = async () => {
