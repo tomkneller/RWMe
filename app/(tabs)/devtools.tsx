@@ -44,6 +44,7 @@ export default function DevTools({ }) {
       <Button title='View User Profile' onPress={() => { router.push("/profile") }} />
       <Button title='Login Screen' onPress={() => { router.push("/loginScreen") }} />
       <Button title='Pending Requests' onPress={() => { router.push("/pendingRequests") }} />
+      <Button title='Settings' onPress={() => { router.push("/userSettings") }} />
 
     </ParallaxScrollView>
   );

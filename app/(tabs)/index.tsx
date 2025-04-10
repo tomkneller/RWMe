@@ -9,6 +9,7 @@ import { PacePicker } from '../../components/PacePicker';
 import { Input } from '@rneui/base';
 import { FAB } from '@rneui/themed';
 import React from 'react';
+import { useUnits } from '../../contexts/UnitContext';
 
 export default function HomeScreen() {
   const [withinDistance, setWithinDistance] = useState('');
@@ -25,6 +26,9 @@ export default function HomeScreen() {
   const [modalOpen, setModalOpen] = useState(false);
 
   const [visible, setVisible] = React.useState(true);
+
+  const { distanceUnit } = useUnits();
+
 
   const handlePaceChange = (newValues: { mins: string | undefined, secs: string | undefined }) => {
     // setSelectedPaces(newValues);
@@ -87,26 +91,31 @@ export default function HomeScreen() {
             </View>
             <View >
               <ThemedText type='subtitle'>Maximum Distance: </ThemedText>
-              <TextInput style={{
-                backgroundColor: 'white',
-                width: 50,
-              }}
-                // defaultValue='5'
-                value={routeDistance}
-                onChangeText={setRouteDistance}>
-              </TextInput>
+              <View style={{ flexDirection: 'row' }}>
+                <TextInput style={{
+                  backgroundColor: 'white',
+                  width: 50,
+                }}
+                  // defaultValue='5'
+                  value={routeDistance}
+                  onChangeText={setRouteDistance}>
+                </TextInput>
+                <ThemedText> {distanceUnit}</ThemedText>
+              </View>
             </View>
             <View >
               <ThemedText type='subtitle'>Within: </ThemedText>
-              <TextInput style={{
-                backgroundColor: 'white',
-                width: 50,
-              }}
-                // defaultValue='5'
-                value={withinDistance}
-                onChangeText={setWithinDistance}>
-              </TextInput>
-              <ThemedText> mi</ThemedText>
+              <View style={{ flexDirection: 'row' }}>
+                <TextInput style={{
+                  backgroundColor: 'white',
+                  width: 50,
+                }}
+                  // defaultValue='5'
+                  value={withinDistance}
+                  onChangeText={setWithinDistance}>
+                </TextInput>
+                <ThemedText> {distanceUnit}</ThemedText>
+              </View>
             </View>
           </View>
         </ThemedView>

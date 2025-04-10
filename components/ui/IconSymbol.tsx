@@ -16,6 +16,7 @@ const MAPPING = {
   'safari': 'explore',
   'person.crop.circle': 'face',
   'star.fill': 'star',
+  'settings': 'settings',
 
 } as Partial<
   Record<

@@ -8,6 +8,8 @@ import AuthContext from '../app/AuthContext';
 import { AttendeeStack } from './ui/AttendeeStack';
 import { getDateTimeReadable } from '../app/utils';
 import { Link, router } from 'expo-router';
+import FormattedDistance from '../components/FormattedDist';
+import FormattedPace from './FormattedPace';
 
 export const RWMListItem: React.FC<{
     routeData: Route;
@@ -89,15 +91,16 @@ export const RWMListItem: React.FC<{
                 <View style={{ flexDirection: 'row', justifyContent: 'space-evenly' }}>
                     <View style={{ flexDirection: 'column' }}>
                         <ThemedText style={styles.containerContentHeader} type='defaultSemiBold'>Distance away:</ThemedText>
-                        <ThemedText style={styles.containerContentText} id='distanceFromUser'>{distFromUser ? distFromUser.toFixed(2) : 'Unknown'} Km</ThemedText>
+                        <ThemedText style={styles.containerContentText} id='distanceFromUser'><FormattedDistance distanceInKm={distFromUser} /></ThemedText>
                     </View>
                     <View style={{ flexDirection: 'column' }}>
                         <ThemedText style={styles.containerContentHeader} type='defaultSemiBold'>Route Distance:</ThemedText>
-                        <ThemedText style={styles.containerContentText} id='routeDistance'>{distance} miles</ThemedText>
+                        {/* <ThemedText style={styles.containerContentText} id='routeDistance'>{distance} miles</ThemedText> */}
+                        <ThemedText style={styles.containerContentText} id='routeDistance'><FormattedDistance distanceInKm={distance} /></ThemedText>
                     </View>
                     <View style={{ flexDirection: 'column' }}>
                         <ThemedText style={styles.containerContentHeader} type='defaultSemiBold'>Estimated Pace:</ThemedText>
-                        <ThemedText style={styles.containerContentText} id='routePace'>{pace} min/mi</ThemedText>
+                        <ThemedText style={styles.containerContentText} id='routePace'><FormattedPace paceInSecondsPerKm={pace} /></ThemedText>
                     </View>
                 </View>
                 <Image style={{ height: 150, width: '100%', flex: 1, justifyContent: 'center' }} source={{ uri: `https://maps.googleapis.com/maps/api/staticmap?size=400x400&center=${lat},${longi}&zoom=12&key=` }} />

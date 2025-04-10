@@ -8,10 +8,16 @@ import 'react-native-reanimated';
 import { AuthProvider, AuthContext } from './AuthContext';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { BackHandler } from 'react-native';
+import { UnitProvider } from '../contexts/UnitContext';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
 
+// Wrap your app in _layout.js or App.js
+// 
+// export default function RootLayout() {
+//   return <UnitProvider>...</UnitProvider>;
+// }
 
 function NavigationHandler({ loaded }: any) {
   const { user, isLoading, isAuthenticated } = useContext(AuthContext);
@@ -55,15 +61,19 @@ export default function RootLayout() {
   }
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AuthProvider>
-        <Stack>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="+not-found" />
-        </Stack>
-        <NavigationHandler loaded={loaded} />
-        <StatusBar style="auto" />
-      </AuthProvider>
-    </ThemeProvider>
+    <UnitProvider>
+      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+        <AuthProvider>
+
+          <Stack>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="+not-found" />
+          </Stack>
+          <NavigationHandler loaded={loaded} />
+          <StatusBar style="auto" />
+
+        </AuthProvider>
+      </ThemeProvider>
+    </UnitProvider>
   );
 }

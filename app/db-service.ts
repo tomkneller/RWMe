@@ -233,7 +233,7 @@ export const getSpecificRoute = async (routeId: number) => {
  * @param fileContent gpx file data contents
  * @param terrainType The users selected type of terrain for the route [Trail/Road/Mixed]
  */
-export const createRoute = async (name: String, distance: Number, pace: String, lat: Number, long: Number, dateTime: String, host_id: number, additionalDetails: string, fileContent: string, terrainType: string) => {
+export const createRoute = async (name: String, distance: Number, pace: Number, lat: Number, long: Number, dateTime: String, host_id: number, additionalDetails: string, fileContent: string, terrainType: string) => {
     try {
         const response = await axios.post(`${API_BASE_URL}/routes/create`, { name, distance, pace, lat, long, dateTime, host_id, additionalDetails, fileContent, terrainType });
         console.log(response.data); // Success message and route ID

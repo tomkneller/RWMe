@@ -4,8 +4,9 @@ import { View } from 'react-native';
 import { useState } from 'react';
 
 interface PaceType {
-    mins: string | undefined;
-    secs: string | undefined;
+    mins: number | undefined;
+    secs: number | undefined;
+    units: string | undefined;
 }
 
 interface PacePickerProps {
@@ -13,8 +14,8 @@ interface PacePickerProps {
 }
 
 export const PacePicker: React.FC<PacePickerProps> = ({ onPaceChange }) => {
-    const [selectedPaceMins, setSelectedPaceMins] = useState<string | undefined>("00");
-    const [selectedPaceSecs, setSelectedPaceSecs] = useState<string | undefined>("00");
+    const [selectedPaceMins, setSelectedPaceMins] = useState<number | undefined>(0);
+    const [selectedPaceSecs, setSelectedPaceSecs] = useState<number | undefined>(0);
     const [selectedPaceUnits, setSelectedPaceUnits] = useState<string | undefined>("min/km");
 
 
@@ -23,24 +24,40 @@ export const PacePicker: React.FC<PacePickerProps> = ({ onPaceChange }) => {
     const units = ['min/km', 'min/mi'];
 
     const handleMinsChange = (updatedMins?: string) => {
-        setSelectedPaceMins(updatedMins)
+        setSelectedPaceMins(Number(updatedMins))
 
         if (onPaceChange) {
-            onPaceChange({ mins: updatedMins, secs: selectedPaceSecs });
+            onPaceChange({
+                mins: Number(updatedMins),
+                secs: selectedPaceSecs,
+                units: selectedPaceUnits
+            });
         }
     }
 
     const handleSecsChange = (updatedSecs?: string) => {
-        setSelectedPaceSecs(updatedSecs)
+        setSelectedPaceSecs(Number(updatedSecs))
 
         if (onPaceChange) {
-            onPaceChange({ mins: selectedPaceMins, secs: updatedSecs });
+            onPaceChange({
+                mins: selectedPaceMins,
+                secs: Number(updatedSecs),
+                units: selectedPaceUnits
+            });
         }
     }
 
 
     const handleUnitsChange = (updatedUnits?: string) => {
         setSelectedPaceUnits(updatedUnits)
+
+        if (onPaceChange) {
+            onPaceChange({
+                mins: selectedPaceMins,
+                secs: selectedPaceSecs,
+                units: updatedUnits
+            })
+        }
 
     }
 

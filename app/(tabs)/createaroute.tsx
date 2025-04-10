@@ -14,6 +14,8 @@ import { PacePicker } from '../../components/PacePicker';
 
 import { Seperator } from '@/components/ui/Seperator'
 
+import { convertAndFormatPace, formatPace, pacePerKmInSecToPerMiInSec, pacePerMiInSecToPerKmInSec } from '../unitConversionUtils';
+
 interface PaceState {
   mins: string | undefined;
   secs: string | undefined;
@@ -37,20 +39,20 @@ export default function CreateARoute() {
 
   const [additionalDetails, setAdditionalDetails] = useState('');
 
-  const [routePaceMins, setRoutePaceMins] = useState<string | undefined>('01');
-  const [routePaceSeconds, setRoutePaceSeconds] = useState<string | undefined>('00');
+  const [routePaceMins, setRoutePaceMins] = useState<number | undefined>(0);
+  const [routePaceSeconds, setRoutePaceSeconds] = useState<number | undefined>(0);
+
+  const [routePaceUnits, setRoutePaceUnits] = useState<string | undefined>('min/km');
+
 
   const { user } = useContext(AuthContext);
   let email = "placeholder";
   let accountName = "placeholder";
 
 
-
-
   async function getCurrentUserName(userId: number) {
     accountName = await getUserName(userId);
   }
-
 
   useEffect(() => {
     if (user && user.idusers) {
@@ -75,18 +77,11 @@ export default function CreateARoute() {
     setRouteNameText(newRouteName); // Update the state with the new text
   };
 
-  const handlePaceMinsChange = (newPaceMins: string) => {
-    setRoutePaceMins(newPaceMins);
-  };
-
-  const handlePaceSecondsChange = (newPaceSeconds: string) => {
-    setRoutePaceSeconds(newPaceSeconds);
-  };
-
-  const handlePaceChange = (newValues: { mins: string | undefined, secs: string | undefined }) => {
+  const handlePaceChange = (newValues: { mins: number | undefined, secs: number | undefined, units: string | undefined }) => {
     // setSelectedPaces(newValues);
     setRoutePaceMins(newValues.mins);
     setRoutePaceSeconds(newValues.secs);
+    setRoutePaceUnits(newValues.units)
   };
 
   const handleDetailsChange = (newAdditionalDetails: string) => {
@@ -121,7 +116,7 @@ export default function CreateARoute() {
     if (!fileContent) {
       errors.push("Route is required");
     }
-    if (!routePaceMins || routePaceMins == '00') {
+    if (!routePaceMins || routePaceMins == 0) {
       errors.push("Valid Pace is Required");
     }
     if (!startDate) {
@@ -142,13 +137,18 @@ export default function CreateARoute() {
       return;
     }
 
-    //TODO: Currently using current users name for accountname, should probably pass name from ID
+
+    let totalPaceInSeconds = routePaceMins * 60 + routePaceSeconds;
+
+    if (routePaceUnits == 'min/mi') { //Convert pace in second/mi to seconds/km (database uses seconds/km)
+      totalPaceInSeconds = pacePerMiInSecToPerKmInSec(totalPaceInSeconds)
+    }
+
     if (user && user.idusers) {
-      await createRoute(routeNameText, routeDistance, routePaceMins + ':' + routePaceSeconds, routeStartLat, routeStartLong, startDate, user.idusers, additionalDetails, fileContent, selectedTerrainType)
+      await createRoute(routeNameText, routeDistance, totalPaceInSeconds, routeStartLat, routeStartLong, startDate, user.idusers, additionalDetails, fileContent, selectedTerrainType)
 
       router.push("/"); // Navigate home after successful route creation
     }
-
   }
 
   const readGPXRouteDistance = () => {
@@ -253,10 +253,20 @@ export default function CreateARoute() {
         style={{
           flexDirection: 'row'
         }}>
-        <ThemedText>{routePaceMins} : {routePaceSeconds}</ThemedText>
-        <ThemedText type='default'> min/km</ThemedText></View>
+        <ThemedText>{String(routePaceMins).padStart(2, '0')} : {String(routePaceSeconds).padStart(2, '0')}</ThemedText>
+
+        <ThemedText type='default'> {routePaceUnits}</ThemedText></View>
 
       <Seperator />
+
+
+      <ThemedText>{pacePerKmInSecToPerMiInSec(routePaceMins * 60 + routePaceSeconds)}</ThemedText>
+      <ThemedText>{pacePerMiInSecToPerKmInSec(routePaceMins * 60 + routePaceSeconds)}</ThemedText>
+
+      <ThemedText>{convertAndFormatPace(routePaceMins * 60 + routePaceSeconds, 'min/mi').formattedPace}</ThemedText>
+      <ThemedText>{convertAndFormatPace(routePaceMins * 60 + routePaceSeconds, 'min/km').formattedPace}</ThemedText>
+
+
 
       {/* TODO: Terrain Type (app could smart select this based on gpx) */}
       <ThemedText type='subtitle'>Terrain Type</ThemedText>
