@@ -10,6 +10,8 @@ import { getDateTimeReadable } from '../app/utils';
 import { Link, router } from 'expo-router';
 import FormattedDistance from '../components/FormattedDist';
 import FormattedPace from './FormattedPace';
+import { IconSymbol } from './ui/IconSymbol';
+import { color } from '@rneui/base';
 
 export const RWMListItem: React.FC<{
     routeData: Route;
@@ -25,9 +27,6 @@ export const RWMListItem: React.FC<{
 
     async function getHostName() {
         const hostDetails = await getUserName(host_id);
-
-        console.log(hostDetails);
-
 
         setUserName(hostDetails);
     }
@@ -66,6 +65,10 @@ export const RWMListItem: React.FC<{
         )
     }
     else {
+        function cancelEvent(): void {
+            throw new Error('Function not implemented.');
+        }
+
         return (
             <ThemedView style={{ backgroundColor: '#ffffff', marginTop: 5, borderRadius: '5%', padding: '5%', boxShadow: 'rgba(0, 0, 0, 0.35) 0px 5px 15px' }}>
                 <ThemedText type='subtitle' style={{
@@ -91,7 +94,11 @@ export const RWMListItem: React.FC<{
                 <View style={{ flexDirection: 'row', justifyContent: 'space-evenly' }}>
                     <View style={{ flexDirection: 'column' }}>
                         <ThemedText style={styles.containerContentHeader} type='defaultSemiBold'>Distance away:</ThemedText>
-                        <ThemedText style={styles.containerContentText} id='distanceFromUser'><FormattedDistance distanceInKm={distFromUser} /></ThemedText>
+                        {distFromUser ?
+                            <ThemedText style={styles.containerContentText} id='distanceFromUser'><FormattedDistance distanceInKm={distFromUser} /></ThemedText>
+                            :
+                            <ThemedText style={styles.containerContentText} id='distanceFromUser'>Unknown</ThemedText>
+                        }
                     </View>
                     <View style={{ flexDirection: 'column' }}>
                         <ThemedText style={styles.containerContentHeader} type='defaultSemiBold'>Route Distance:</ThemedText>
@@ -105,18 +112,29 @@ export const RWMListItem: React.FC<{
                 </View>
                 <Image style={{ height: 150, width: '100%', flex: 1, justifyContent: 'center' }} source={{ uri: `https://maps.googleapis.com/maps/api/staticmap?size=400x400&center=${lat},${longi}&zoom=12&key=` }} />
                 <AttendeeStack key={idroutes} attendees={attendees}></AttendeeStack>
-                <View style={{ flexDirection: 'row' }}>
-                    <TouchableOpacity onPress={() => requestJoin(idroutes, user && user.idusers ? user.idusers : -1)} style={styles.button}>
-                        <Image source={require('@/assets/images/Icons/group_users_icon.png')} style={styles.image} />
-                        <Text style={styles.buttonText}>Join</Text>
-                    </TouchableOpacity>
+                {user.name !== userName ?
+                    <View style={{ flexDirection: 'row' }}>
+                        <TouchableOpacity onPress={() => requestJoin(idroutes, user && user.idusers ? user.idusers : -1)} style={styles.button}>
+                            <Image source={require('@/assets/images/Icons/group_users_icon.png')} style={styles.image} />
+                            <Text style={styles.buttonText}>Join</Text>
+                        </TouchableOpacity>
 
-                    <TouchableOpacity onPress={handleSendMessage} style={styles.button}>
-                        <Image source={require('@/assets/images/Icons/message_icon.png')} style={styles.image} />
-                        <Text style={styles.buttonText}>Message</Text>
-                    </TouchableOpacity>
-                </View>
+                        <TouchableOpacity onPress={handleSendMessage} style={styles.button}>
+                            <Image source={require('@/assets/images/Icons/message_icon.png')} style={styles.image} />
+                            <Text style={styles.buttonText}>Message</Text>
+                        </TouchableOpacity>
+                    </View>
+                    : <View style={{ flexDirection: 'row' }}>
+                        <TouchableOpacity onPress={() => cancelEvent()} style={styles.button}>
+                            <IconSymbol size={28} name="safari" color={color} />
+                            <Text style={styles.buttonText}>Cancel Event</Text>
+                        </TouchableOpacity>
 
+                        <TouchableOpacity onPress={handleSendMessage} style={styles.button}>
+                            <Image source={require('@/assets/images/Icons/message_icon.png')} style={styles.image} />
+                            <Text style={styles.buttonText}>Message Attendees</Text>
+                        </TouchableOpacity>
+                    </View>}
             </ThemedView>
         );
     }

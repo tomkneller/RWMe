@@ -47,7 +47,7 @@ export default function Profile() {
 
     getUserProfileDetails();
 
-  }, [userId]);
+  }, [userId, locationLoading]);
 
   console.log(userProfileDetails);
 
@@ -60,15 +60,6 @@ export default function Profile() {
     // accountName = userProfileDetails.name;
   }
 
-  if (!locationLoading) {
-    if (location && routes) {
-      for (let index = 0; index < routes.length; index++) {
-        routes[index].distFromUser = calculateDistance(location.coords.latitude, location.coords.longitude, routes[index].lat, routes[index].longi);
-      }
-    } else {
-      console.error(locationError);
-    }
-  }
 
   const handleLogout = async () => {
 
@@ -128,6 +119,18 @@ export default function Profile() {
     const data = await getRoutesByHost(userProfileDetails.idusers);
 
     setRoutes(data);
+
+  }
+
+
+  if (!locationLoading) {
+    if (routes && location) {
+      for (let index = 0; index < routes.length; index++) {
+        routes[index].distFromUser = calculateDistance(location.coords.latitude, location.coords.longitude, routes[index].lat, routes[index].longi);
+      }
+    } else {
+      console.error(locationError);
+    }
   }
 
   /**
@@ -196,7 +199,7 @@ export default function Profile() {
         transparent={false}
         onRequestClose={() => setMeetupsModalVisible(!meetupsModalVisible)}>
         <ScrollView style={{ height: 500, backgroundColor: '#007AFF' }}>
-          {routes?.length && routes?.length >= 0 && routes.map((route) => (
+          {routes?.length && routes?.length >= 0 && !locationLoading && routes.map((route) => (
             <RWMListItem key={route.idroutes} routeData={route} />
           ))}
         </ScrollView>
