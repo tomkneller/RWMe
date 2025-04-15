@@ -70,7 +70,7 @@ export const RWMListItem: React.FC<{
         }
 
         return (
-            <ThemedView style={{ backgroundColor: '#ffffff', marginTop: 5, borderRadius: '5%', padding: '5%', boxShadow: 'rgba(0, 0, 0, 0.35) 0px 5px 15px' }}>
+            <ThemedView style={{ margin: 5, backgroundColor: '#ffffff', borderRadius: '5%', padding: '5%', boxShadow: 'rgba(0, 0, 0, 0.35) 0px 5px 15px' }}>
                 <ThemedText type='subtitle' style={{
                     color: '#36454F'
                 }}>{routeName}

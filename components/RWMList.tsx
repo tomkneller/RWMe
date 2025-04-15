@@ -8,6 +8,7 @@ import { filterByRouteDistance, filterByRouteLocation, calculateDistance, filter
 import { FAB } from '@rneui/themed';
 import { router } from 'expo-router';
 import { ThemedText } from './ThemedText';
+import { ThemedView } from './ThemedView';
 
 export const RWMList = (props: { dist: number; terrain: string; rtDist: number; maxPace: string; sortBy: string }) => {
 
@@ -129,12 +130,15 @@ export const RWMList = (props: { dist: number; terrain: string; rtDist: number; 
                 {!refreshing && filteredLocations && !locationLoading && filteredLocations.length > 0 ? filteredLocations.map((route) => (
                     <RWMListItem key={route.idroutes} routeData={route} />
                 )) :
-                    <ThemedText>There are no meetups that match your search. You can always
-                        <ThemedText type='link' onPress={goToSearch}
-                        > change your search</ThemedText> or why not
-                        <ThemedText type='link' onPress={goToCreateRoute}
-                        > host your own?</ThemedText>
-                    </ThemedText>
+                    <ThemedView style={{ margin: 5, backgroundColor: '#ffffff', marginTop: 5, borderRadius: '5%', padding: '5%', boxShadow: 'rgba(0, 0, 0, 0.35) 0px 5px 15px' }}>
+                        <ThemedText type='subtitle' style={{ color: 'black' }}>Sorry no local meetups found</ThemedText>
+                        <ThemedText style={{ color: 'black' }}>Unfortunately there are no meetups that match your search. You can always
+                            <ThemedText type='link' style={{ fontWeight: 'bold' }} onPress={goToSearch}
+                            > change your search filters</ThemedText>, or why not
+                            <ThemedText type='link' style={{ fontWeight: 'bold' }} onPress={goToCreateRoute}
+                            > host your own?</ThemedText>
+                        </ThemedText>
+                    </ThemedView>
                 }
 
             </ScrollView >
