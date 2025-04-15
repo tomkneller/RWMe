@@ -15,7 +15,7 @@ import { useLocation } from '../../hooks/useLocation';
 
 
 export default function Profile() {
-  const { location, locationError, loading: locationLoading } = useLocation();
+  const { location, locationError, loading } = useLocation();
 
   const { userId } = useLocalSearchParams();
 
@@ -23,14 +23,22 @@ export default function Profile() {
   const { logout } = useContext(AuthContext); // Access the logout function from the context
 
 
-  console.log("itsame", user?.idusers);
-
-
   const [meetupsModalVisible, setMeetupsModalVisible] = useState(false);
   const [routes, setRoutes] = useState<Route[]>();
 
-  const [userProfileDetails, setUserProfileDetails] = useState<UserDetails>({ idusers: -1, name: "", email: "", phoneNo: -1 });
+  const [userProfileDetails, setUserProfileDetails] = useState<UserDetails>({ idusers: 0, name: "", email: "", phoneNo: 0 });
 
+
+  if (!loading) {
+    if (routes && location) {
+      for (let index = 0; index < routes.length; index++) {
+        routes[index].distFromUser = calculateDistance(location.coords.latitude, location.coords.longitude, routes[index].lat, routes[index].longi);
+      }
+    }
+    else if (locationError) {
+      console.error(locationError);
+    }
+  }
 
   async function getUserProfileDetails() {
     const details = await getUserDetails(parseInt(userId[0]));
@@ -47,19 +55,9 @@ export default function Profile() {
 
     getUserProfileDetails();
 
-  }, [userId, locationLoading]);
-
-  console.log(userProfileDetails);
-
-
-  let accountName = "placeholder";
+  }, [userId, loading]);
   const accountCreated = '01/01/2025';
   const accountRating = 4;
-
-  if (userProfileDetails) {
-    // accountName = userProfileDetails.name;
-  }
-
 
   const handleLogout = async () => {
 
@@ -123,15 +121,6 @@ export default function Profile() {
   }
 
 
-  if (!locationLoading) {
-    if (routes && location) {
-      for (let index = 0; index < routes.length; index++) {
-        routes[index].distFromUser = calculateDistance(location.coords.latitude, location.coords.longitude, routes[index].lat, routes[index].longi);
-      }
-    } else {
-      console.error(locationError);
-    }
-  }
 
   /**
    * TODO: should open send message modal
@@ -146,7 +135,6 @@ export default function Profile() {
   }
 
 
-  console.log(userProfileDetails);
 
 
   return (
@@ -158,7 +146,7 @@ export default function Profile() {
         title="BP"
         containerStyle={{ backgroundColor: "blue", alignSelf: 'center' }}
       />
-      <ThemedText type="title">{userProfileDetails ? userProfileDetails.name : "test"}</ThemedText>
+      <ThemedText type="title">{userProfileDetails ? userProfileDetails.name : "Error"}</ThemedText>
       <ThemedText>Member since: {accountCreated}</ThemedText>
       <StarRating rating={accountRating} />
       <ThemedText>Rating: {accountRating}/5</ThemedText>
@@ -199,9 +187,9 @@ export default function Profile() {
         transparent={false}
         onRequestClose={() => setMeetupsModalVisible(!meetupsModalVisible)}>
         <ScrollView style={{ height: 500, backgroundColor: '#007AFF' }}>
-          {routes?.length && routes?.length >= 0 && !locationLoading && routes.map((route) => (
+          {routes?.length && routes?.length >= 0 && !loading ? routes.map((route) => (
             <RWMListItem key={route.idroutes} routeData={route} />
-          ))}
+          )) : <ThemedText>Loading...</ThemedText>}
         </ScrollView>
         <Button title="close" onPress={() => setMeetupsModalVisible(!meetupsModalVisible)}></Button>
       </Modal>

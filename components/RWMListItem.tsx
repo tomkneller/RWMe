@@ -112,7 +112,7 @@ export const RWMListItem: React.FC<{
                 </View>
                 <Image style={{ height: 150, width: '100%', flex: 1, justifyContent: 'center' }} source={{ uri: `https://maps.googleapis.com/maps/api/staticmap?size=400x400&center=${lat},${longi}&zoom=12&key=` }} />
                 <AttendeeStack key={idroutes} attendees={attendees}></AttendeeStack>
-                {user.name !== userName ?
+                {user?.idusers != host_id ?
                     <View style={{ flexDirection: 'row' }}>
                         <TouchableOpacity onPress={() => requestJoin(idroutes, user && user.idusers ? user.idusers : -1)} style={styles.button}>
                             <Image source={require('@/assets/images/Icons/group_users_icon.png')} style={styles.image} />

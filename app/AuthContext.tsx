@@ -8,7 +8,7 @@ import { router } from 'expo-router';
 
 interface AuthContextType {
     user: AccountAuth | null;
-    login: (userData: any) => Promise<void>;
+    login: (userData: any, remember: boolean) => Promise<void>;
     logout: () => Promise<void>;
     isLoading: boolean;
     isAuthenticated: boolean;
@@ -29,11 +29,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     const checkAuth = async () => {
         try {
-            const storedUser = await SecureStore.getItemAsync('user');
+            const storedUser = await SecureStore.getItemAsync('authData');
 
             if (storedUser) {
                 const userData = JSON.parse(storedUser); // Parse the stored JSON
-                setUser(userData);
+                setUser(userData.user);
 
                 const accessToken = await SecureStore.getItemAsync('accessToken');
 
@@ -62,19 +62,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
 
     useEffect(() => {
+        checkLoggedIn();
         checkAuth();
 
 
     }, []);
 
-    const login = async (userData: { email: string, password: string }) => {
+    const login = async (userData: { email: string, password: string }, remember: boolean) => {
         console.log(userData);
 
         try {
             //API login request
             const { accessToken, refreshToken, user } = await apiLogin(userData);
 
-            await SecureStore.setItemAsync('user', JSON.stringify(user)); // Store user data
+            const userLoginData = {
+                user: user,
+                rememberMe: remember,
+            }
+
+            await SecureStore.setItemAsync('authData', JSON.stringify(userLoginData)); // Store user data
             await SecureStore.setItemAsync('accessToken', accessToken); // Store access token
             // ... (store refresh token if needed - using SecureStore)
             setUser(user);
@@ -87,9 +93,31 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
     };
 
+    const checkLoggedIn = async () => {
+        try {
+            const storedAuthData = await SecureStore.getItemAsync('authData');
+
+            if (storedAuthData) {
+                const parsedAuthData = JSON.parse(storedAuthData);
+
+                if (parsedAuthData.rememberMe) {
+
+                    setUser(parsedAuthData.user);
+
+
+                }
+            }
+        } catch (error) {
+            console.error("Error checking login", error);
+        }
+        finally {
+            setIsLoading(false)
+        }
+    }
+
     const logout = async () => {
         try {
-            await SecureStore.deleteItemAsync('user');
+            await SecureStore.deleteItemAsync('authData');
             await SecureStore.deleteItemAsync('accessToken');
             // ... (delete refresh token when stored)
 

@@ -126,7 +126,7 @@ export const RWMList = (props: { dist: number; terrain: string; rtDist: number; 
                 refreshControl={ // Add RefreshControl as a prop
                     <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
                 }>
-                {filteredLocations && !locationLoading && filteredLocations.length > 0 ? filteredLocations.map((route) => (
+                {!refreshing && filteredLocations && !locationLoading && filteredLocations.length > 0 ? filteredLocations.map((route) => (
                     <RWMListItem key={route.idroutes} routeData={route} />
                 )) :
                     <ThemedText>There are no meetups that match your search. You can always
