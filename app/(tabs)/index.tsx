@@ -3,43 +3,124 @@ import { RWMList } from '@/components/RWMList';
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Picker } from '@react-native-picker/picker';
 import { PacePicker } from '../../components/PacePicker';
 import { Input } from '@rneui/base';
 import { FAB } from '@rneui/themed';
 import React from 'react';
 import { useUnits } from '../../contexts/UnitContext';
+import { WheelPicker } from 'react-native-infinite-wheel-picker';
 
 export default function HomeScreen() {
-  const [withinDistance, setWithinDistance] = useState('');
+  const [withinDistance, setWithinDistance] = useState(100);
   const [terrainType, setTerrainType] = useState('any');
+  const { distanceUnit, paceUnit } = useUnits();
 
   const [sortByType, setSortByType] = useState('any');
 
-  const [routeDistance, setRouteDistance] = useState('');
+  const [routeDistance, setRouteDistance] = useState('0');
   const [pace, setPace] = useState('');
 
-  const [routePaceMins, setRoutePaceMins] = useState<string | undefined>('00');
-  const [routePaceSeconds, setRoutePaceSeconds] = useState<string | undefined>('00');
+  const [routePaceMins, setRoutePaceMins] = useState<number | undefined>(0);
+  const [routePaceSeconds, setRoutePaceSeconds] = useState<number | undefined>(0);
+  const [routePaceUnits, setRoutePaceUnits] = useState<string | undefined>(paceUnit);
 
   const [modalOpen, setModalOpen] = useState(false);
-
-  const [visible, setVisible] = React.useState(true);
-
-  const { distanceUnit } = useUnits();
+  const [modalType, setModalType] = useState('');
+  const [modalInput, setModalInput] = useState('');
 
 
-  const handlePaceChange = (newValues: { mins: string | undefined, secs: string | undefined }) => {
+  const [visible, setVisible] = useState(false);
+
+
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [selectedDistanceIndex, setSelectedDistanceIndex] = useState(0);
+
+
+
+  const [distanceModalVisible, setDistanceModalVisible] = useState(false);
+  const [paceModalVisible, setPaceModalVisible] = useState(false);
+  const [withinModalVisible, setWithinModalVisible] = useState(false);
+
+
+
+  const handlePaceChange = (newValues: { mins: number | undefined, secs: number | undefined, units: string | undefined }) => {
     // setSelectedPaces(newValues);
     setRoutePaceMins(newValues.mins);
     setRoutePaceSeconds(newValues.secs);
-
+    setRoutePaceUnits(newValues.units);
   }
 
 
   function openFiltersModal(event: GestureResponderEvent): void {
     setModalOpen(true);
+  }
+
+  const values = Array.from({ length: 200 }, (_, i) => String(i));
+
+  const openModal = (filterType) => {
+    setModalType(filterType);
+    setVisible(true);
+    setModalInput(''); // Reset input when opening for a new filter
+  };
+
+  const closeModal = () => {
+    setVisible(false);
+    setModalType('');
+    setModalInput('');
+  };
+
+  const ModalComponent = ({ isVisible, modalType }) => {
+    return (
+      <Modal
+        visible={isVisible}
+        onRequestClose={() =>
+          closeModal()
+        }
+        animationType="slide"
+        transparent={true}
+      >
+        <View style={styles.modalView}>
+          {modalType === 'withinDistance' && (
+            <View>
+              <TextInput style={{
+                backgroundColor: 'white',
+                width: 150,
+              }}
+                // defaultValue='5'
+                value={withinDistance}
+                onChangeText={setWithinDistance}
+                keyboardType="numeric"
+              >
+              </TextInput>
+              <ThemedText> {distanceUnit} </ThemedText>
+            </View>
+          )}
+          {modalType === 'routeDistance' && (
+            <View>
+              < WheelPicker data={values}
+                containerStyle={styles.containerStyle}
+                elementContainerStyle={{ height: 5 }}
+                selectedIndex={selectedDistanceIndex}
+                onChangeValue={(index, value) => {
+                  console.log(value);
+                  setRouteDistance(value);
+                  setSelectedDistanceIndex(index);
+                }}>
+              </WheelPicker>
+              <ThemedText style={{ verticalAlign: 'middle' }}>{distanceUnit}</ThemedText>
+            </View>
+          )}
+          {modalType === 'pace' && (
+            <View >
+              <PacePicker onPaceChange={handlePaceChange} />
+              <ThemedText style={{ verticalAlign: 'middle' }}>{distanceUnit}</ThemedText>
+            </View>
+          )}
+        </View>
+      </Modal>
+    )
   }
 
   return (
@@ -50,9 +131,11 @@ export default function HomeScreen() {
       </TouchableOpacity>
       <Modal
         visible={modalOpen}
+        presentationStyle='formSheet'
         animationType="slide"
         transparent={false}>
         <ThemedView >
+          <ThemedText type='title'>Search Filters </ThemedText>
           <View style={{ flexDirection: 'column' }}>
             <View >
               <ThemedText type='subtitle'>Sort By: </ThemedText>
@@ -70,60 +153,55 @@ export default function HomeScreen() {
               </Picker>
             </View>
             <View >
-              <ThemedText type='subtitle'>Max Pace: </ThemedText>
-              <PacePicker onPaceChange={handlePaceChange} />
+              <TouchableOpacity style={{ height: 50, backgroundColor: '#2c2c2c' }} onPress={() =>
+                openModal('pace')
+              }>
+                <ThemedText type='subtitle'>Max Pace: </ThemedText>
+                <ThemedText>{routePaceMins?.toString().padStart(2, "0")} : {routePaceSeconds?.toString().padStart(2, "0")} {routePaceUnits} </ThemedText>
+              </TouchableOpacity>
             </View>
             <View >
-              <ThemedText type='subtitle'>Terrain: </ThemedText>
-              <Picker
-                style={{
-                  backgroundColor: 'white'
-                }}
-                selectedValue={terrainType}
-                onValueChange={(itemValue, itemIndex) =>
-                  setTerrainType(itemValue)
+              <View >
+                <ThemedText type='subtitle'>Terrain Type: </ThemedText>
+                <Picker
+                  style={{
+                    backgroundColor: 'white'
+                  }}
+                  selectedValue={terrainType}
+                  onValueChange={(itemValue, itemIndex) =>
+                    setTerrainType(itemValue)
+                  }>
+                  <Picker.Item label="Any" value="any" />
+                  <Picker.Item label="Trail" value="trail" />
+                  <Picker.Item label="Road" value="road" />
+                  <Picker.Item label="Mixed" value="mixed" />
+                </Picker>
+              </View>
+            </View>
+            <View  >
+              <TouchableOpacity style={{ height: 50, backgroundColor: '#2c2c2c' }} onPress={() =>
+                openModal('routeDistance')
+              }>
+                <ThemedText type='subtitle'>Maximum Distance: </ThemedText>
+                <ThemedText>{routeDistance} {distanceUnit}</ThemedText>
+              </TouchableOpacity>
+            </View>
+            <View >
+              <View >
+                <TouchableOpacity style={{ height: 50, backgroundColor: '#2c2c2c' }} onPress={() =>
+                  openModal('withinDistance')
                 }>
-                <Picker.Item label="Any" value="any" />
-                <Picker.Item label="Trail" value="trail" />
-                <Picker.Item label="Road" value="road" />
-                <Picker.Item label="Mixed" value="mixed" />
-              </Picker>
-            </View>
-            <View >
-              <ThemedText type='subtitle'>Maximum Distance: </ThemedText>
-              <View style={{ flexDirection: 'row' }}>
-                <TextInput style={{
-                  backgroundColor: 'white',
-                  width: 50,
-                }}
-                  // defaultValue='5'
-                  value={routeDistance}
-                  onChangeText={setRouteDistance}>
-                </TextInput>
-                <ThemedText> {distanceUnit}</ThemedText>
+                  <ThemedText type='subtitle'>Within: </ThemedText>
+                  <ThemedText>{withinDistance} {distanceUnit} </ThemedText>
+                </TouchableOpacity>
               </View>
-            </View>
-            <View >
-              <ThemedText type='subtitle'>Within: </ThemedText>
-              <View style={{ flexDirection: 'row' }}>
-                <TextInput style={{
-                  backgroundColor: 'white',
-                  width: 50,
-                }}
-                  // defaultValue='5'
-                  value={withinDistance}
-                  onChangeText={setWithinDistance}>
-                </TextInput>
-                <ThemedText> {distanceUnit}</ThemedText>
-              </View>
+              <ModalComponent isVisible={visible} modalType={modalType} />
             </View>
           </View>
-        </ThemedView>
+        </ThemedView >
         <Button title='Filter' onPress={() => setModalOpen(false)}></Button>
-      </Modal>
-
-      <RWMList dist={parseInt(withinDistance)} terrain={terrainType} rtDist={parseInt(routeDistance)} maxPace={routePaceMins + ':' + routePaceSeconds} sortBy={sortByType} />
-
+      </Modal >
+      <RWMList dist={withinDistance} terrain={terrainType} rtDist={parseInt(routeDistance)} maxPace={routePaceMins + ':' + routePaceSeconds} sortBy={sortByType} />
     </View >
   );
 }
@@ -154,4 +232,19 @@ const styles = StyleSheet.create({
     height: 25, // Adjust image height as needed
     resizeMode: 'contain', // Or 'cover', 'stretch', etc.
   },
+  containerStyle: {
+    backgroundColor: '#ffffff',
+    width: 125,
+    height: 25,
+  },
+  modalView: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#000000',
+    width: 300,
+    alignSelf: 'center',
+    height: 300,
+    top: '25 %'
+  }
 });

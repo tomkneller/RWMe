@@ -1,6 +1,7 @@
-import ScrollPicker from "react-native-wheel-scrollview-picker";
+import { WheelPicker } from 'react-native-infinite-wheel-picker';
+
 import { ThemedText } from './ThemedText';
-import { View } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { useState } from 'react';
 
 interface PaceType {
@@ -18,6 +19,9 @@ export const PacePicker: React.FC<PacePickerProps> = ({ onPaceChange }) => {
     const [selectedPaceSecs, setSelectedPaceSecs] = useState<number | undefined>(0);
     const [selectedPaceUnits, setSelectedPaceUnits] = useState<string | undefined>("min/km");
 
+    const [selectedMinsIndex, setSelectedMinsIndex] = useState(0);
+    const [selectedSecsIndex, setSelectedSecsIndex] = useState(0);
+    const [selectedUnitsIndex, setSelectedUnitsIndex] = useState(0);
 
     const values = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
 
@@ -64,47 +68,70 @@ export const PacePicker: React.FC<PacePickerProps> = ({ onPaceChange }) => {
 
     return (
         <View style={{ backgroundColor: '#353636', flexDirection: 'row', alignItems: 'center' }}>
-            <ScrollPicker
-                dataSource={values}
-                selectedIndex={1}
-                onValueChange={(mins) => {
-                    handleMinsChange(mins)
-
+            <WheelPicker
+                data={values}
+                initialSelectedIndex={3}
+                selectedIndex={selectedMinsIndex}
+                onChangeValue={(i, mins) => {
+                    handleMinsChange(mins);
+                    setSelectedMinsIndex(i);
                 }}
-                wrapperHeight={140}
-                wrapperBackground={'transparent'}
-                itemHeight={60}
-                activeItemTextStyle={{ color: 'white' }}
-                highlightColor="#d8d8d8"
-                highlightBorderWidth={2}
+                containerStyle={styles.containerStyle}
+                selectedLayoutStyle={styles.selectedLayoutStyle}
+                elementTextStyle={styles.elementTextStyle}
             />
             <ThemedText>:</ThemedText>
-            <ScrollPicker
-                dataSource={values}
-                selectedIndex={0}
-                onValueChange={(secs) => {
+            <WheelPicker
+                data={values}
+                selectedIndex={selectedSecsIndex}
+                onChangeValue={(i, secs) => {
                     handleSecsChange(secs)
+                    setSelectedSecsIndex(i);
                 }}
-                wrapperHeight={140}
-                wrapperBackground={'transparent'}
-                itemHeight={60}
-                activeItemTextStyle={{ color: 'white' }}
-                highlightColor="#d8d8d8"
-                highlightBorderWidth={2}
+                containerStyle={styles.containerStyle}
+                selectedLayoutStyle={styles.selectedLayoutStyle}
+                elementTextStyle={styles.elementTextStyle}
             />
-            <ScrollPicker
-                dataSource={units}
-                selectedIndex={0}
-                onValueChange={(units) => {
+            <WheelPicker
+                infiniteScroll={false}
+                data={units}
+                selectedIndex={selectedUnitsIndex}
+                onChangeValue={(i, units) => {
                     handleUnitsChange(units)
+                    setSelectedUnitsIndex(i)
                 }}
-                wrapperHeight={140}
-                wrapperBackground={'transparent'}
-                itemHeight={60}
-                activeItemTextStyle={{ color: 'white' }}
-                highlightColor="#d8d8d8"
-                highlightBorderWidth={2}
+                containerStyle={styles.containerStyle}
+                selectedLayoutStyle={styles.selectedLayoutStyle}
+                elementTextStyle={styles.elementTextStyle}
             />
         </View >
     );
 };
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        justifyContent: 'center',
+        backgroundColor: '#fff',
+        alignItems: 'center',
+    },
+    selectedLayoutStyle: {
+        backgroundColor: '#d8d8d8',
+        borderRadius: 2,
+    },
+    containerStyle: {
+        backgroundColor: '#0000001a',
+        width: 100,
+    },
+    elementTextStyle: {
+        fontSize: 18,
+        color: '#ffffff',
+    },
+});
+
+// wrapperHeight = { 140}
+// wrapperBackground = { 'transparent'}
+// itemHeight = { 60}
+// activeItemTextStyle = {{ color: 'white' }}
+// highlightColor = "#d8d8d8"
+// highlightBorderWidth = { 2}
