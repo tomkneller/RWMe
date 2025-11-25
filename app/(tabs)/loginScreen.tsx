@@ -3,7 +3,7 @@ import { Button, TextInput, View, StyleSheet, ActivityIndicator, Alert, Image, I
 import AuthContext from '../AuthContext';
 import { router, useFocusEffect } from 'expo-router';
 import { ThemedText } from "../../components/ThemedText";
-import { CheckBox } from "@rneui/base";
+// import { CheckBox } from "@rneui/base";
 import * as SecureStore from 'expo-secure-store';
 
 const LoginScreen = () => {  // You might receive the navigation prop
@@ -73,7 +73,7 @@ const LoginScreen = () => {  // You might receive the navigation prop
                         autoCapitalize="none"
                     />
                     <Button title="Login" onPress={handleLogin} disabled={isLoading} />
-                    <CheckBox title="Remember Me" checked={checked} onPress={toggleCheckbox}></CheckBox>
+                    {/* <CheckBox title="Remember Me" checked={checked} onPress={toggleCheckbox}></CheckBox> */}
                     <ThemedText type='link' onPress={goToForgottenPassword}>Forgotten your password?</ThemedText>
                     <ThemedText type='link' onPress={goToAccountCreate}>Dont have an account yet? create one</ThemedText>
                 </View>

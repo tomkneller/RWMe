@@ -1,4 +1,4 @@
-import { WheelPicker } from 'react-native-infinite-wheel-picker';
+// import { WheelPicker } from 'react-native-infinite-wheel-picker';
 
 import { ThemedText } from './ThemedText';
 import { View, StyleSheet } from 'react-native';
@@ -68,7 +68,7 @@ export const PacePicker: React.FC<PacePickerProps> = ({ onPaceChange }) => {
 
     return (
         <View style={{ backgroundColor: '#353636', flexDirection: 'row', alignItems: 'center' }}>
-            <WheelPicker
+            {/* <WheelPicker
                 data={values}
                 initialSelectedIndex={3}
                 selectedIndex={selectedMinsIndex}
@@ -103,7 +103,7 @@ export const PacePicker: React.FC<PacePickerProps> = ({ onPaceChange }) => {
                 containerStyle={styles.containerStyle}
                 selectedLayoutStyle={styles.selectedLayoutStyle}
                 elementTextStyle={styles.elementTextStyle}
-            />
+            /> */}
         </View >
     );
 };

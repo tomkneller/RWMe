@@ -5,7 +5,7 @@ import { getRoutes } from '../app/db-service';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useLocation } from '@/hooks/useLocation';
 import { filterByRouteDistance, filterByRouteLocation, calculateDistance, filterByRouteTerrain, filterByRoutePace } from '@/app/filterUtils';
-import { FAB } from '@rneui/themed';
+// import { FAB } from '@rneui/themed';
 import { router } from 'expo-router';
 import { ThemedText } from './ThemedText';
 import { ThemedView } from './ThemedView';
@@ -142,13 +142,13 @@ export const RWMList = (props: { dist: number; terrain: string; rtDist: number; 
                 }
 
             </ScrollView >
-            <FAB
+            {/* <FAB
                 visible={visible}
                 icon={{ name: 'add', color: 'white' }}
                 color="#007AFF"
                 placement='right'
                 onPress={() => { router.push("/createaroute") }}
-            />
+            /> */}
         </View>
     );
 }

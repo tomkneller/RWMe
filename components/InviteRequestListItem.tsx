@@ -2,7 +2,7 @@ import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { Button, View } from 'react-native';
 import { Request } from '../app/models';
-import { Avatar } from '@rneui/base';
+// import { Avatar } from '@rneui/base';
 import { useState } from 'react';
 import { getSpecificRoute, getUser } from '../app/db-service';
 import { getDateTimeReadable, getTimeAgo } from '@/app/utils';
@@ -43,13 +43,13 @@ export const InviteRequestListItem: React.FC<{
     return (
         <ThemedView>
             <View style={{ flexDirection: 'row' }}>
-                <Avatar
+                {/* <Avatar
                     size={25}
                     rounded
                     source={require('@/assets/images/avatar.png')}
                     title="BP"
                     containerStyle={{ backgroundColor: "blue" }}
-                />
+                /> */}
                 <ThemedText> {userName}</ThemedText>
             </View>
             {/* replace with route name */}

@@ -2,7 +2,7 @@ import { StyleSheet, Text, Button, Image, FlatList, View, Alert, TouchableOpacit
 
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
-import { Avatar } from '@rneui/themed';
+// import { Avatar } from '@rneui/themed';
 import AuthContext from '../AuthContext';
 import { useContext, useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -41,21 +41,58 @@ export default function Profile() {
   }
 
   async function getUserProfileDetails() {
-    const details = await getUserDetails(parseInt(userId[0]));
+    try {
+      const targetId = userId ? parseInt(userId[0]) : user?.idusers;
+      if (!targetId) {
+        throw new Error('No user ID available');
+      }
+      
+      const details = await getUserDetails(targetId);
+      if (!details) {
+        throw new Error('Could not fetch user details');
+      }
 
-    setUserProfileDetails(details);
+      setUserProfileDetails(details);
+    } catch (error) {
+      console.error("Error getting user details:", error);
+      setUserProfileDetails({ idusers: 0, name: "Not Found", email: "", phoneNo: 0 });
+    }
   }
 
 
   useEffect(() => {
-    if (!userId) {
-      const defaultUserId = user?.idusers;
-      router.replace({ pathname: '/(tabs)/profile', params: { userId: defaultUserId } });
-    }
+    const initProfile = async () => {
+      try {
+        // Prefer a userId param when present
+        if (userId) {
+          await getUserProfileDetails();
+          return;
+        }
 
-    getUserProfileDetails();
+        // If no userId param, use the logged-in user directly (faster & avoids extra navigation)
+        if (user && user.idusers) {
+          console.log('Using authenticated user for profile display', user.idusers);
+          setUserProfileDetails({
+            idusers: user.idusers,
+            name: (user as any).name || (user as any).displayName || (user as any).email || 'Profile',
+            email: (user as any).email || '',
+            phoneNo: (user as any).phoneNo || 0,
+          });
 
-  }, [userId, loading]);
+          // Also pre-fetch routes hosted by this user (non-blocking)
+          getRouteByHost();
+          return;
+        }
+
+        // If we get here there is no user information; let the UI show the login prompt
+        console.log('No user information available for profile');
+      } catch (error) {
+        console.error('Error initializing profile:', error);
+      }
+    };
+
+    initProfile();
+  }, [userId, user, loading]);
   const accountCreated = '01/01/2025';
   const accountRating = 4;
 
@@ -137,67 +174,204 @@ export default function Profile() {
 
 
 
-  return (
-    <View style={{ flex: 1, top: 50 }}>
-      <Avatar
-        size={'large'}
-        rounded
-        source={require('@/assets/images/avatar.png')}
-        title="BP"
-        containerStyle={{ backgroundColor: "blue", alignSelf: 'center' }}
-      />
-      <ThemedText type="title">{userProfileDetails ? userProfileDetails.name : "Error"}</ThemedText>
-      <ThemedText>Member since: {accountCreated}</ThemedText>
-      <StarRating rating={accountRating} />
-      <ThemedText>Rating: {accountRating}/5</ThemedText>
-      {userProfileDetails && user && userProfileDetails.email == user.email ? (
-        <View style={{ flexDirection: 'row' }}>
-          <TouchableOpacity onPress={handleViewMeetups} style={styles.button}>
-            <Image source={require('@/assets/images/Icons/group_users_icon.png')} style={styles.image} />
-            <Text>View My Meetups</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={handleLogout} style={styles.button}>
-            <Image source={require('@/assets/images/Icons/log_out_icon.png')} style={styles.image} />
-            <Text>Log Out</Text>
-          </TouchableOpacity>
-        </View>
-      ) : (
-        <View style={{ flexDirection: 'row' }}>
-          <TouchableOpacity onPress={handleSendMessage} style={styles.button}>
-            <Image source={require('@/assets/images/Icons/message_icon.png')} style={styles.image} />
-            <Text>Send Message</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={handleViewMeetups} style={styles.button}>
-            <Image source={require('@/assets/images/Icons/group_users_icon.png')} style={styles.image} />
-            <Text>View Meetups</Text>
-          </TouchableOpacity>
-        </View>)
-      }
-      <ThemedView>
-        <ThemedText type="subtitle">Reviews</ThemedText>
-        <FlatList
-          scrollEnabled={true}
-          data={DATA}
-          renderItem={({ item }) => <Item title={item.title} content={item.content} rating={item.rating} />}
-          keyExtractor={item => item.id}
-        />
+  if (!user && !userId) {
+    return (
+      <ThemedView style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <ThemedText type="title">Please log in to view profiles</ThemedText>
+        <TouchableOpacity
+          style={[styles.actionButton, { marginTop: 20 }]}
+          onPress={() => router.replace('/(tabs)/loginScreen')}>
+          <ThemedText>Go to Login</ThemedText>
+        </TouchableOpacity>
       </ThemedView>
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <View style={styles.avatarContainer}>
+          {/* Use user avatar if present, otherwise fallback image */}
+          <Image
+            source={require('@/assets/images/avatar.png')}
+            style={styles.avatar}
+          />
+        </View>
+
+        <View style={styles.headerInfo}>
+          <ThemedText type="title" style={styles.name}>
+            {userProfileDetails?.name || 'Loading...'}
+          </ThemedText>
+          <View style={styles.metaRow}>
+            <StarRating rating={accountRating} />
+            <ThemedText style={styles.metaText}>Member since {accountCreated}</ThemedText>
+          </View>
+
+          <View style={styles.actionsRow}>
+            {userProfileDetails?.idusers ? (
+              <>
+                <TouchableOpacity style={styles.primaryButton} onPress={handleViewMeetups}>
+                  <ThemedText style={styles.primaryButtonText}>My Meetups</ThemedText>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.ghostButton} onPress={handleLogout}>
+                  <ThemedText>Log Out</ThemedText>
+                </TouchableOpacity>
+              </>
+            ) : (
+              <>
+                <TouchableOpacity style={styles.primaryButton} onPress={handleSendMessage}>
+                  <ThemedText style={styles.primaryButtonText}>Message</ThemedText>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.ghostButton} onPress={handleViewMeetups}>
+                  <ThemedText>View Meetups</ThemedText>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.reviewsSection}>
+        <ThemedText type="subtitle" style={styles.sectionTitle}>Reviews</ThemedText>
+
+        <FlatList
+          data={DATA}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.reviewsList}
+          renderItem={({ item }) => (
+            <View style={styles.reviewCard}>
+              <View style={styles.reviewHeader}>
+                <ThemedText style={styles.reviewTitle}>{item.title}</ThemedText>
+                <ThemedText style={styles.reviewRating}>{item.rating}/5</ThemedText>
+              </View>
+              <ThemedText style={styles.reviewContent}>{item.content}</ThemedText>
+            </View>
+          )}
+          ListEmptyComponent={<ThemedText>No reviews yet.</ThemedText>}
+        />
+      </View>
+
       <Modal
         visible={meetupsModalVisible}
         transparent={false}
         onRequestClose={() => setMeetupsModalVisible(!meetupsModalVisible)}>
-        <ScrollView style={{ height: 500, backgroundColor: '#007AFF' }}>
+        <ScrollView style={{ height: 500 }}>
           {routes?.length && routes?.length >= 0 && !loading ? routes.map((route) => (
             <RWMListItem key={route.idroutes} routeData={route} />
           )) : <ThemedText>Loading...</ThemedText>}
         </ScrollView>
-        <Button title="close" onPress={() => setMeetupsModalVisible(!meetupsModalVisible)}></Button>
+        <Button title="Close" onPress={() => setMeetupsModalVisible(!meetupsModalVisible)} />
       </Modal>
-    </View >
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    paddingTop: 40,
+    backgroundColor: '#F7F8FA',
+  },
+  header: {
+    flexDirection: 'row',
+    paddingHorizontal: 20,
+    paddingBottom: 20,
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E6E9EE',
+    backgroundColor: '#fff',
+  },
+  avatarContainer: {
+    marginRight: 16,
+  },
+  avatar: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    backgroundColor: '#ddd',
+  },
+  headerInfo: {
+    flex: 1,
+  },
+  name: {
+    fontSize: 20,
+    fontWeight: '700',
+    marginBottom: 6,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 12,
+  },
+  metaText: {
+    color: '#666',
+    fontSize: 12,
+  },
+  actionsRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  primaryButton: {
+    backgroundColor: '#007AFF',
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 8,
+  },
+  primaryButtonText: {
+    color: 'white',
+    fontWeight: '600',
+  },
+  ghostButton: {
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 8,
+    backgroundColor: '#F1F3F8',
+  },
+  actionButton: {
+    backgroundColor: 'lightblue',
+    padding: 10,
+    borderRadius: 8,
+  },
+  reviewsSection: {
+    flex: 1,
+    paddingHorizontal: 16,
+    paddingTop: 18,
+  },
+  sectionTitle: {
+    fontSize: 16,
+    marginBottom: 12,
+  },
+  reviewsList: {
+    paddingBottom: 24,
+  },
+  reviewCard: {
+    backgroundColor: '#fff',
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 12,
+    shadowColor: '#000',
+    shadowOpacity: 0.04,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 4,
+    elevation: 1,
+  },
+  reviewHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 6,
+  },
+  reviewTitle: {
+    fontWeight: '700',
+  },
+  reviewRating: {
+    color: '#555',
+  },
+  reviewContent: {
+    color: '#333',
+    lineHeight: 18,
+  },
+  // legacy styles kept for compatibility
   headerImage: {
     color: '#808080',
     bottom: -90,
@@ -211,13 +385,13 @@ const styles = StyleSheet.create({
   button: {
     width: 120,
     backgroundColor: 'lightblue',
-    padding: 10, // Adjust padding as needed
-    alignItems: 'center', // Center the image horizontally
-    justifyContent: 'center', // Center the image vertically
+    padding: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   image: {
-    width: 25, // Adjust image width as needed
-    height: 25, // Adjust image height as needed
-    resizeMode: 'contain', // Or 'cover', 'stretch', etc.
+    width: 25,
+    height: 25,
+    resizeMode: 'contain',
   },
 });

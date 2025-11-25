@@ -11,7 +11,7 @@ import { Link, router } from 'expo-router';
 import FormattedDistance from '../components/FormattedDist';
 import FormattedPace from './FormattedPace';
 import { IconSymbol } from './ui/IconSymbol';
-import { color } from '@rneui/base';
+// import { color } from '@rneui/base';
 
 export const RWMListItem: React.FC<{
     routeData: Route;

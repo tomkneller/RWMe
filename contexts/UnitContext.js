@@ -1,6 +1,6 @@
 // contexts/UnitContext.js
 import React, { createContext, useState, useContext, useEffect } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+// import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getLocales } from 'expo-localization';
 
 const UnitContext = createContext();
@@ -16,8 +16,8 @@ export const UnitProvider = ({ children }) => {
             try {
                 // const storedUnit = await AsyncStorage.getItem('distanceUnit');
 
-                const storedDistanceUnit = await AsyncStorage.getItem('distanceUnit');
-                const storedPaceUnit = await AsyncStorage.getItem('paceUnit');
+                // const storedDistanceUnit = await AsyncStorage.getItem('distanceUnit');
+                // const storedPaceUnit = await AsyncStorage.getItem('paceUnit');
 
                 // if (storedUnit === null) {
                 //     setDistanceUnit('km');
@@ -54,7 +54,7 @@ export const UnitProvider = ({ children }) => {
         try {
             if (newUnit === 'km' || newUnit === 'miles') {
                 setDistanceUnit(newUnit);
-                await AsyncStorage.setItem('distanceUnit', newUnit);
+                // await AsyncStorage.setItem('distanceUnit', newUnit);
             }
         } catch (e) {
             console.error("Failed to save unit preference.", e);
@@ -66,7 +66,7 @@ export const UnitProvider = ({ children }) => {
         try {
             if (newUnit === 'min/km' || newUnit === 'min/mi') {
                 setPaceUnit(newUnit);
-                await AsyncStorage.setItem('paceUnit', newUnit);
+                // await AsyncStorage.setItem('paceUnit', newUnit);
             }
         } catch (e) {
             console.error("Failed to save unit preference.", e);

@@ -1,8 +1,8 @@
 import axios from 'axios';
-import * as SecureStore from 'expo-secure-store';
+import { storage } from './storage';
 import { AccountAuth } from "@/app/models/index";
 
-const API_BASE_URL = 'http://192.168.1.112:5000/api';
+export const API_BASE_URL = 'http://192.168.1.112:5000/api';
 
 /**
  * Get all users from users database
@@ -158,9 +158,9 @@ export const apiLogin = async (userData: AccountAuth) => {
             }
 
             //Store tokens securely
-            await SecureStore.setItemAsync('accessToken', accessToken);
-            await SecureStore.setItemAsync('refreshToken', refreshToken);
-            await SecureStore.setItemAsync('user', JSON.stringify(user)); // Store user object
+            await storage.setItem('accessToken', accessToken);
+            await storage.setItem('refreshToken', refreshToken);
+            await storage.setItem('user', JSON.stringify(user)); // Store user object
 
             //Return user data
             return { accessToken, refreshToken, user };
@@ -173,13 +173,13 @@ export const apiLogin = async (userData: AccountAuth) => {
     } catch (error: any) {
         if (error.response) {
             console.error("API Error:", error.response.data);
-            throw new Error(error.response.data.message || "Login failed");
+            throw new Error(error.response.data.message || `Login failed: ${error.response.status} ${error.response.statusText}`);
         } else if (error.request) {
             console.error("Request Error:", error.request);
-            throw new Error("No response from server");
+            throw new Error(`No response from server at ${API_BASE_URL}. Please check your network connection and server status.`);
         } else {
             console.error("Setup Error:", error.message);
-            throw new Error("Login request failed");
+            throw new Error(`Login request failed: ${error.message}`);
         }
     }
 }

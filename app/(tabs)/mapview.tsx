@@ -1,11 +1,11 @@
 import { StyleSheet, View, ActivityIndicator, Text } from 'react-native';
-
-import MapView from 'react-native-maps';
-import { PROVIDER_GOOGLE, Marker } from 'react-native-maps'
+import MapView, { Marker } from '@/components/MapView';
 import { getRoutes } from '../db-service'
 import React, { useEffect, useState } from 'react';
 import { MapMarkerDetails } from '@/components/MapMarkerDetails';
-import { useLocation } from '@/hooks/useLocation'; // Import the custom hook
+import { useLocation } from '@/hooks/useLocation';
+import { useMapProvider } from '@/hooks/useMapProvider';
+import { ThemedView } from '../../components/ThemedView';
 
 
 interface Region {
@@ -114,22 +114,29 @@ export default function MapViewer() {
       return <View style={styles.map}><Text>Error: {error}</Text></View>;
     }
 
-    if (region && routes && routes.length > 0) {
-      return (
-        <MapView
-          style={styles.map}
-          provider={PROVIDER_GOOGLE}
-          initialRegion={region}
-          onPress={handleMapPress}
-        >
-          {routes.map((route: Route) => (
-            <Marker key={route.id} coordinate={route.latlng}
-              title={route.title} description={route.description}
-              onPress={() => handleMarkerPress(route)} />
-          ))}
-        </MapView>
-      );
-    }
+    // if (region && routes && routes.length > 0) {
+    //   return (
+    //     // <MapView
+    //     //   style={styles.map}
+    //     //   provider={PROVIDER_GOOGLE}
+    //     //   initialRegion={region}
+    //     //   onPress={handleMapPress}
+    //     // >
+    //     //   {routes.map((route: Route) => (
+    //     //     <Marker key={route.id} coordinate={route.latlng}
+    //     //       title={route.title} description={route.description}
+    //     //       onPress={() => handleMarkerPress(route)} />
+    //     //   ))}
+    //     // </MapView>
+    //     // <ThemedView>
+    //     //   <Text>MapView is currently disabled for demo purposes.</Text>
+    //     // </ThemedView>
+
+    //       //  <View style={styles.container}>
+    //   <MapView style={styles.map} />
+    // // </View>
+    //   );
+    // }
     return null;
   };
 
@@ -150,7 +157,25 @@ export default function MapViewer() {
 
   return (
     <View style={styles.container}>
-      {renderMap()}
+    {region && (
+      <MapView 
+        style={styles.map}
+        provider={useMapProvider().provider}
+        {...useMapProvider().options}
+        initialRegion={region}
+        onPress={handleMapPress}
+      >
+        {routes.map((route: Route) => (
+          <Marker 
+            key={route.id} 
+            coordinate={route.latlng}
+            title={route.title} 
+            description={route.description}
+            onPress={() => handleMarkerPress(route)} 
+          />
+        ))}
+      </MapView>
+    )}
       {selectedMarker && (
         <View style={styles.markerDetailsContainer}>
           <MapMarkerDetails

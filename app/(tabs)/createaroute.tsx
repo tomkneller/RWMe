@@ -2,10 +2,10 @@ import { StyleSheet, Button, TextInput, View, Alert, Text, Image, TouchableOpaci
 import React, { useContext, useEffect, useState } from 'react'
 import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
-import DateTimePicker, { AndroidNativeProps } from '@react-native-community/datetimepicker';
+// import DateTimePicker, { AndroidNativeProps } from '@react-native-community/datetimepicker';
 
 import * as DocumentPicker from 'expo-document-picker';
-import { Picker } from '@react-native-picker/picker';
+// import { Picker } from '@react-native-picker/picker';
 import { createRoute, getUserName } from '../db-service';
 import { getStartCoordinates, calculateDistances } from '../gpxParsingUtils';
 import { router } from 'expo-router';
@@ -171,9 +171,9 @@ export default function CreateARoute() {
       if (!result.canceled) {
         const successResult = result as DocumentPicker.DocumentPickerSuccessResult;
         const selectedFileContent = await fetch(successResult.assets[0].uri).then(r => r.text());
-        var XMLParser = require('react-xml-parser');
-        var xml = new XMLParser().parseFromString(selectedFileContent);
-        setFileContent(xml);
+        // var XMLParser = require('react-xml-parser');
+        // var xml = new XMLParser().parseFromString(selectedFileContent);
+        // setFileContent(xml);
       }
       else {
         console.log("file selection cancelled");
@@ -219,7 +219,7 @@ export default function CreateARoute() {
         </TouchableOpacity>
       </View>
 
-      {show && (
+      {/* {show && (
         <DateTimePicker
           testID="dateTimePicker"
           value={date}
@@ -228,7 +228,7 @@ export default function CreateARoute() {
           onChange={onDateChange}
           minimumDate={new Date()}
         />
-      )}
+      )} */}
 
       <Seperator />
 
@@ -270,7 +270,7 @@ export default function CreateARoute() {
 
       {/* TODO: Terrain Type (app could smart select this based on gpx) */}
       <ThemedText type='subtitle'>Terrain Type</ThemedText>
-      <Picker
+      {/* <Picker
         style={{
           backgroundColor: 'white'
         }}
@@ -281,7 +281,7 @@ export default function CreateARoute() {
         <Picker.Item label="Trail" value="trail" />
         <Picker.Item label="Road" value="road" />
         <Picker.Item label="Mixed" value="mixed" />
-      </Picker>
+      </Picker> */}
 
       <Seperator />
 

@@ -7,54 +7,69 @@ import { useContext, useEffect } from 'react';
 import 'react-native-reanimated';
 import { AuthProvider, AuthContext } from './AuthContext';
 import { useColorScheme } from '@/hooks/useColorScheme';
-import { BackHandler } from 'react-native';
+import { View } from 'react-native';
 import { UnitProvider } from '../contexts/UnitContext';
+import { ThemedText } from '../components/ThemedText';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
 
-// Wrap your app in _layout.js or App.js
-// 
-// export default function RootLayout() {
-//   return <UnitProvider>...</UnitProvider>;
-// }
-
-function NavigationHandler({ loaded }: any) {
-  const { user, isLoading, isAuthenticated } = useContext(AuthContext);
+function RootLayoutNav() {
+  const { isLoading, isAuthenticated } = useContext(AuthContext);
 
   useEffect(() => {
-    if (loaded && !isLoading) { // Ensure isLoading is false.
-      SplashScreen.hideAsync();
-      if (!isAuthenticated) {
-        router.replace('/loginScreen');
+    const initNav = async () => {
+      try {
+        if (!isLoading && !isAuthenticated) {
+          console.log('Not authenticated, redirecting to login');
+          await router.replace('/login');
+        }
+      } catch (error) {
+        console.error('Navigation error:', error);
       }
-    }
-
-    const backAction = () => {
-      if (!isAuthenticated && !isLoading) { // Only handle back button when not logged in and not loading
-        return true; // Prevent default back button behavior
-      }
-      return false; // Allow default back button behavior
     };
 
-    const backHandler = BackHandler.addEventListener(
-      'hardwareBackPress',
-      backAction
+    initNav();
+  }, [isLoading, isAuthenticated]);
+
+  // Show loading state
+  if (isLoading) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <ThemedText>Loading...</ThemedText>
+      </View>
     );
+  }
 
-    return () => backHandler.remove();
-
-  }, [loaded, user, isLoading]);
-
-  return null; // This component doesn't render anything
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      {isAuthenticated ? (
+        // Authenticated stack
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      ) : (
+        // Auth stack
+        <>
+          <Stack.Screen name="login" options={{ headerShown: false }} />
+          <Stack.Screen name="(tabs)/createaccount" options={{ headerShown: false }} />
+        </>
+      )}
+      <Stack.Screen name="+not-found" options={{ title: 'Oops!' }} />
+    </Stack>
+  );
 }
-
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   const [loaded] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
   });
+
+  useEffect(() => {
+    if (loaded) {
+      SplashScreen.hideAsync()
+        .catch(error => console.error('Error hiding splash screen:', error));
+    }
+  }, [loaded]);
 
   if (!loaded) {
     return null;
@@ -64,16 +79,11 @@ export default function RootLayout() {
     <UnitProvider>
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
         <AuthProvider>
-
-          <Stack>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="+not-found" />
-          </Stack>
-          <NavigationHandler loaded={loaded} />
+          <RootLayoutNav />
           <StatusBar style="auto" />
-
         </AuthProvider>
       </ThemeProvider>
     </UnitProvider>
   );
 }
+
