@@ -177,34 +177,34 @@ export default function HomeScreen() {
         transparent={false}>
         <ThemedView style={styles.filterSheet}>
           <View style={styles.filterHeaderRow}>
-            <ThemedText type='title'>Search Filters</ThemedText>
+            <ThemedText darkColor='true' type='title'>Search Filters</ThemedText>
             <Pressable onPress={() => setModalOpen(false)} style={styles.closeButton}><Text>Done</Text></Pressable>
           </View>
 
           <ScrollView contentContainerStyle={styles.filterBody}>
             <Pressable style={styles.filterRow} onPress={() => openModal('sortBy')}>
-              <ThemedText type='subtitle'>Sort By</ThemedText>
-              <ThemedText>{sortOptions.find(o => o.value === sortByType)?.label || 'Any'}</ThemedText>
+              <ThemedText darkColor='true' type='subtitle'>Sort By</ThemedText>
+              <ThemedText darkColor='true'>{sortOptions.find(o => o.value === sortByType)?.label || 'Any'}</ThemedText>
             </Pressable>
 
             <Pressable style={styles.filterRow} onPress={() => openModal('pace')}>
-              <ThemedText type='subtitle'>Max Pace</ThemedText>
-              <ThemedText>{String(routePaceMins).padStart(2,'0')}:{String(routePaceSeconds).padStart(2,'0')} {routePaceUnits}</ThemedText>
+              <ThemedText darkColor='true' type='subtitle'>Max Pace</ThemedText>
+              <ThemedText darkColor='true'>{String(routePaceMins).padStart(2,'0')}:{String(routePaceSeconds).padStart(2,'0')} {routePaceUnits}</ThemedText>
             </Pressable>
 
             <Pressable style={styles.filterRow} onPress={() => openModal('terrain')}>
-              <ThemedText type='subtitle'>Terrain Type</ThemedText>
-              <ThemedText>{terrainOptions.find(t => t.value === terrainType)?.label || 'Any'}</ThemedText>
+              <ThemedText darkColor='true' type='subtitle'>Terrain Type</ThemedText>
+              <ThemedText darkColor='true'>{terrainOptions.find(t => t.value === terrainType)?.label || 'Any'}</ThemedText>
             </Pressable>
 
             <Pressable style={styles.filterRow} onPress={() => openModal('routeDistance')}>
-              <ThemedText type='subtitle'>Maximum Distance</ThemedText>
-              <ThemedText>{routeDistance} {distanceUnit}</ThemedText>
+              <ThemedText darkColor='true' type='subtitle'>Maximum Distance</ThemedText>
+              <ThemedText darkColor='true'>{routeDistance} {distanceUnit}</ThemedText>
             </Pressable>
 
             <Pressable style={styles.filterRow} onPress={() => openModal('withinDistance')}>
-              <ThemedText type='subtitle'>Within</ThemedText>
-              <ThemedText>{withinDistance} {distanceUnit}</ThemedText>
+              <ThemedText darkColor='true' type='subtitle'>Within</ThemedText>
+              <ThemedText darkColor='true'>{withinDistance} {distanceUnit}</ThemedText>
             </Pressable>
 
             <ModalComponent isVisible={visible} modalType={modalType} />

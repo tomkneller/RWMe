@@ -1,8 +1,7 @@
-// import { WheelPicker } from 'react-native-infinite-wheel-picker';
-
 import { ThemedText } from './ThemedText';
 import { View, StyleSheet } from 'react-native';
 import { useState } from 'react';
+import ScrollPicker from './ScrollPicker';
 
 interface PaceType {
     mins: number | undefined;
@@ -26,6 +25,10 @@ export const PacePicker: React.FC<PacePickerProps> = ({ onPaceChange }) => {
     const values = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
 
     const units = ['min/km', 'min/mi'];
+
+    const minutes = Array.from({ length: 20 }, (_, i) => i);     // 0–19
+    const seconds = [0, 15, 30, 45];                             // or 0–59
+
 
     const handleMinsChange = (updatedMins?: string) => {
         setSelectedPaceMins(Number(updatedMins))
@@ -65,45 +68,44 @@ export const PacePicker: React.FC<PacePickerProps> = ({ onPaceChange }) => {
 
     }
 
+    const generatePaceOptions = () => {
+  const paceList: string[] = [];
+  for (let min = 3; min <= 8; min++) {
+    for (let sec = 0; sec < 60; sec += 15) {
+      paceList.push(`${min}:${sec.toString().padStart(2, '0')}`);
+    }
+  }
+  return paceList;
+};
+
 
     return (
-        <View style={{ backgroundColor: '#353636', flexDirection: 'row', alignItems: 'center' }}>
-            {/* <WheelPicker
-                data={values}
-                initialSelectedIndex={3}
-                selectedIndex={selectedMinsIndex}
-                onChangeValue={(i, mins) => {
-                    handleMinsChange(mins);
+             <View style={{  flexDirection: 'row', alignItems: 'baseline' }}>
+            <ScrollPicker
+             data={values}
+                   onValueChange={(val, i) => {
+                    handleMinsChange(String(val))
                     setSelectedMinsIndex(i);
                 }}
-                containerStyle={styles.containerStyle}
-                selectedLayoutStyle={styles.selectedLayoutStyle}
-                elementTextStyle={styles.elementTextStyle}
             />
-            <ThemedText>:</ThemedText>
-            <WheelPicker
-                data={values}
-                selectedIndex={selectedSecsIndex}
-                onChangeValue={(i, secs) => {
-                    handleSecsChange(secs)
+                  
+            <ThemedText style={{color: 'black'}}>:</ThemedText>
+
+            <ScrollPicker
+                data={seconds}
+                onValueChange={(val, i) => {
+                    handleSecsChange(String(val))
                     setSelectedSecsIndex(i);
                 }}
-                containerStyle={styles.containerStyle}
-                selectedLayoutStyle={styles.selectedLayoutStyle}
-                elementTextStyle={styles.elementTextStyle}
             />
-            <WheelPicker
-                infiniteScroll={false}
+
+             <ScrollPicker
                 data={units}
-                selectedIndex={selectedUnitsIndex}
-                onChangeValue={(i, units) => {
-                    handleUnitsChange(units)
-                    setSelectedUnitsIndex(i)
+                onValueChange={(val, i) => {
+                    handleUnitsChange(String(val))
+                    setSelectedUnitsIndex(i);
                 }}
-                containerStyle={styles.containerStyle}
-                selectedLayoutStyle={styles.selectedLayoutStyle}
-                elementTextStyle={styles.elementTextStyle}
-            /> */}
+            />
         </View >
     );
 };
